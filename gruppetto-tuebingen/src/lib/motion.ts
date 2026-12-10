@@ -230,11 +230,13 @@ export function ensureAutoplay(v: HTMLVideoElement) {
 /**
  * Reel-Vorschau: Von allen Karten mit Reel-Video spielt immer nur eine – die, die am
  * meisten im Bild ist (bei Gleichstand die mittigere). Sie wird größer, die anderen
- * treten zurück. Mit der Maus kann man eine andere Karte per Hovern "vorziehen".
+ * treten zurück. Mit der Maus kann man jede andere Karte per Hovern "vorziehen" –
+ * auch eine ohne Reel, die dann nur größer und farbig wird.
  * Videos werden erst geladen, wenn ihre Karte an der Reihe ist.
  */
 export function initReelHover(root: HTMLElement | Document = document) {
   const MIN_RATIO = 0.6; // mind. 60 % der Karte sichtbar
+  const HOVER_CARD = ".slide:not(.is-tbd)"; // Hover hebt jede echte Event-Karte hervor, auch ohne Reel
   const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   const autoplay = !reduced();
   const ratios = new Map<HTMLElement, number>();
@@ -244,8 +246,9 @@ export function initReelHover(root: HTMLElement | Document = document) {
 
   const videoOf = (card: HTMLElement) => card.querySelector<HTMLVideoElement>("video.slide-reel");
   const play = (card: HTMLElement) => {
+    card.classList.add("reel-focus");
     const v = videoOf(card);
-    if (!v) return;
+    if (!v) return; // Karte ohne Reel: nur hervorheben (größer, volle Farbe)
     v.muted = true;
     v.defaultMuted = true;
     v.playsInline = true;
@@ -253,7 +256,6 @@ export function initReelHover(root: HTMLElement | Document = document) {
       v.preload = "auto";
       v.src = v.dataset.src;
     }
-    card.classList.add("reel-focus");
     // Video erst einblenden, wenn wirklich Bilder kommen – bis dahin bleibt das Foto stehen
     const show = () => current === card && card.classList.add("reel-playing");
     v.addEventListener("playing", show, { once: true });
@@ -331,14 +333,14 @@ export function initReelHover(root: HTMLElement | Document = document) {
 
   if (canHover) {
     host.addEventListener("mouseover", (e) => {
-      const card = (e.target as HTMLElement).closest<HTMLElement>(".slide.has-reel");
+      const card = (e.target as HTMLElement).closest<HTMLElement>(HOVER_CARD);
       if (card && card !== hovered) {
         hovered = card;
         update();
       }
     });
     host.addEventListener("mouseout", (e) => {
-      const card = (e.target as HTMLElement).closest<HTMLElement>(".slide.has-reel");
+      const card = (e.target as HTMLElement).closest<HTMLElement>(HOVER_CARD);
       const to = (e as MouseEvent).relatedTarget as Node | null;
       if (card && card === hovered && !(to && card.contains(to))) {
         hovered = null;
