@@ -123,7 +123,7 @@ export function dialHTML(all: PublicEvent[], seats: SeatStatus = {}): string {
   <span class="evd-l evd-cta-wrap"><a class="btn evd-cta" href="${esc(s.href)}">${esc(s.cta)} →</a></span>
 </div>
 <button type="button" class="evd-back" aria-label="Zurück zur Startseite">← Zurück</button>
-<span class="evd-hint" aria-hidden="true">Tippen zum Durchblättern</span>
+<span class="evd-hint" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span>
 <div class="evd-nav">
   <button type="button" data-step="-1" aria-label="Vorheriges Event">↑</button>
   <button type="button" data-step="1" aria-label="Nächstes Event">↓</button>
@@ -354,6 +354,16 @@ export function initDial(
   const onWheel = (e: WheelEvent) => {
     const now = performance.now();
     lastInput = now;
+    if (open) {
+      // Offene Box (Handy-Ansicht): Mausrad/Trackpad dreht das Rad, die Seite bleibt stehen
+      e.preventDefault();
+      const dy = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+      go(target + dy / (geo().step * 2.2), false);
+      clearTimeout(snapTimer);
+      snapTimer = setTimeout(() => go(target), 140);
+      return;
+    }
+    if (isMobile()) return;
     if (!locked) return;
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return e.preventDefault();
     e.preventDefault();
