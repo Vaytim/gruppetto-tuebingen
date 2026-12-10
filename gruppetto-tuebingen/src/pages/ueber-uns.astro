@@ -51,12 +51,12 @@ const faq = [
 ];
 
 // Team – Fotos als public/images/team/<slug>.jpg ablegen (Hochformat 4:5).
-// Fehlt ein Foto, erscheinen die Initialen. `nick` ist optional und scherzhaft gemeint.
+// Fehlt ein Foto, erscheinen die Initialen. `line` ist ein kurzer, scherzhafter Satz (optional).
 const team = [
-  { slug: "simon-vogel", name: "Simon Vogel", role: "Gründer" },
-  { slug: "max-gerz", name: "Max Gerz", role: "Mitgründer" },
-  { slug: "leon-koschel", name: "Leon Koschel", role: "Organisation" },
-  { slug: "tim-hitzler", name: "Tim Hitzler", role: "Organisation / Social Media", nick: "Kaffee-Connaisseur" },
+  { slug: "simon-vogel", name: "Simon Vogel", role: "Gründer", line: "Eigentlich Schwimmer – findet aber, wer Rennrad fährt, kommt um Triathlon nicht mehr herum." },
+  { slug: "max-gerz", name: "Max Gerz", role: "Mitgründer", line: "Versucht fieberhaft, möglichst wenig zu arbeiten, damit mehr Zeit fürs Radfahren bleibt." },
+  { slug: "leon-koschel", name: "Leon Koschel", role: "Organisation", line: "Glaubt immer noch, dass ihn das Gym davor rettet, durchs Rennradfahren seine Muskeln zu verlieren." },
+  { slug: "tim-hitzler", name: "Tim Hitzler", role: "Organisation / Social Media", line: "Kann eigentlich alles – outsourct aber gern an die KI." },
 ].map((m) => {
   const src = `/images/team/${m.slug}.jpg`;
   return {
@@ -143,8 +143,8 @@ const timeline = [
               : <span class="uu-member-initials" aria-hidden="true">{m.initials}</span>}
           </div>
           <h3>{m.name}</h3>
-          {m.nick && <p class="uu-member-nick">~ {m.nick}</p>}
           <p class="uu-member-role">{m.role}</p>
+          {m.line && <p class="uu-member-line">~ {m.line}</p>}
         </li>
       ))}
     </ul>
@@ -220,8 +220,8 @@ const timeline = [
     font-family: var(--font-title); font-size: clamp(2.6rem, 5vw, 4.5rem); color: var(--light-100); letter-spacing: -0.02em;
   }
   .uu-member h3 { margin: 0; font-family: var(--font-title); font-weight: 500; font-size: clamp(1.3rem, 2vw, 1.7rem); line-height: 1.15; }
-  .uu-member-nick { margin: 0.25rem 0 0; font-style: italic; color: var(--color-text-muted); font-size: 0.98rem; }
-  .uu-member-role { margin: 0.5rem 0 0; color: var(--color-highlight); font-weight: 600; font-size: 0.95rem; }
+  .uu-member-line { margin: 0.6rem 0 0; font-style: italic; color: var(--color-text-muted); font-size: 0.95rem; line-height: 1.45; }
+  .uu-member-role { margin: 0.3rem 0 0; color: var(--color-highlight); font-weight: 600; font-size: 0.95rem; }
   @media (prefers-reduced-motion: reduce) { .uu-member-photo img { transition: none; } .uu-member:hover .uu-member-photo img { transform: none; } }
   @media (max-width: 1000px) { .uu-team-grid { grid-template-columns: repeat(2, 1fr); gap: 2rem 18px; } }
   @media (hover: none) { .uu-member-photo img { filter: none; } }
