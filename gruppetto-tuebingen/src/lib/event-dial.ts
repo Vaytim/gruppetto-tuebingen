@@ -122,6 +122,8 @@ export function dialHTML(all: PublicEvent[], seats: SeatStatus = {}): string {
   ${line("evd-seats", seatsHTML(s.kind, s.reg, seats[s.id]))}
   <span class="evd-l evd-cta-wrap"><a class="btn evd-cta" href="${esc(s.href)}">${esc(s.cta)} →</a></span>
 </div>
+<button type="button" class="evd-back" aria-label="Zurück zur Startseite">← Zurück</button>
+<span class="evd-hint" aria-hidden="true">Tippen zum Durchblättern</span>
 <div class="evd-nav">
   <button type="button" data-step="-1" aria-label="Vorheriges Event">↑</button>
   <button type="button" data-step="1" aria-label="Nächstes Event">↓</button>
@@ -248,6 +250,71 @@ export function initDial(
     if (!raf) raf = requestAnimationFrame(tick);
   };
 
+  // ---------- Handy: Tippen öffnet die Box groß, dort wird gewischt; „Zurück“ schließt ----------
+  // Auf dem Handy wird beim Scrollen nicht eingerastet – die Seite scrollt ganz normal an der Box vorbei.
+  const mobileMQ = matchMedia("(max-width: 760px)");
+  const isMobile = () => mobileMQ.matches;
+  let open = false;
+  const openBox = () => {
+    if (open) return;
+    const r = box.getBoundingClientRect();
+    open = true;
+    scroll.hold(true);
+    scroll.lenis?.stop();
+    document.documentElement.classList.add("evd-lock");
+    box.classList.add("is-open");
+    history.pushState({ evdOpen: true }, "");
+    // Box wächst aus ihrer bisherigen Position auf den ganzen Bildschirm
+    if (!reduce) {
+      const W = innerWidth, H = innerHeight;
+      const from = `inset(${Math.max(0, r.top)}px ${Math.max(0, W - r.right)}px ${Math.max(0, H - r.bottom)}px ${Math.max(0, r.left)}px round 10px)`;
+      box.animate({ clipPath: [from, "inset(0px 0px 0px 0px round 0px)"] }, { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+    }
+    requestAnimationFrame(render);
+    box.querySelector<HTMLButtonElement>(".evd-back")?.focus({ preventScroll: true });
+  };
+  const closeBox = () => {
+    if (!open) return;
+    open = false;
+    touch = null;
+    box.classList.remove("is-open");
+    document.documentElement.classList.remove("evd-lock");
+    scroll.hold(false);
+    scroll.lenis?.start();
+    requestAnimationFrame(render);
+  };
+  const onPop = () => closeBox();
+  addEventListener("popstate", onPop);
+  box.querySelector<HTMLButtonElement>(".evd-back")!.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (history.state?.evdOpen) history.back();
+    else closeBox();
+  });
+  // Geschlossen: ein Tipp irgendwo auf die Box öffnet sie (Links oben bleiben Links)
+  box.addEventListener(
+    "click",
+    (e) => {
+      if (!isMobile() || open) return;
+      const t = e.target as HTMLElement;
+      if (t.closest(".evd-head a, .evd-back")) return;
+      e.preventDefault();
+      e.stopPropagation();
+      openBox();
+    },
+    { capture: true },
+  );
+  // Offen: Tipp auf einen Event-Titel bzw. den Button führt zur Events-Seite – vorher den
+  // Verlaufseintrag der offenen Box ersetzen, damit „Zurück“ dort wieder hier landet.
+  const leave = (href: string) => {
+    if (history.state?.evdOpen) history.replaceState(null, "");
+    location.href = href;
+  };
+  info.cta.addEventListener("click", (e) => {
+    if (!open) return;
+    e.preventDefault();
+    leave(info.cta.href);
+  });
+
   // ---------- Einrasten beim Scrollen ----------
   const lenis = scroll.lenis;
   let locked = false;
@@ -271,6 +338,7 @@ export function initDial(
   };
   const onScroll = () => {
     const y = scrollY;
+    if (isMobile()) return void (prevY = y);
     if (!locked && performance.now() - lastInput < 700) {
       const L = lockY();
       if (prevY < L && y >= L && Math.round(target) < down) lock(L);
@@ -304,14 +372,29 @@ export function initDial(
   addEventListener("wheel", onWheel, { passive: false, capture: true });
 
   // Finger: im eingerasteten Zustand dreht hoch/runter wischen das Rad
+  let moved = false; // Handy: letzter Touch war ein Wisch, kein Tipp
   let touch: { y: number; t: number; startedAtEnd: number } | null = null;
   const onTouchStart = (e: TouchEvent) => {
     lastInput = performance.now();
+    if (isMobile()) {
+      moved = false;
+      if (open && !(e.target as HTMLElement).closest(".evd-back, .evd-nav, .evd-cta, .evd-head a"))
+        touch = { y: e.touches[0].clientY, t: target, startedAtEnd: 0 };
+      return;
+    }
     if (!locked) return;
     touch = { y: e.touches[0].clientY, t: target, startedAtEnd: target >= down ? 1 : target <= 0 ? -1 : 0 };
   };
   const onTouchMove = (e: TouchEvent) => {
     lastInput = performance.now();
+    if (isMobile()) {
+      if (!open) return;
+      e.preventDefault(); // offen: die Seite dahinter bleibt stehen
+      if (!touch) return;
+      const dy = touch.y - e.touches[0].clientY;
+      if (Math.abs(dy) > 6) moved = true;
+      return go(touch.t + dy / (geo().step * 1.1), false);
+    }
     if (!locked || !touch) return;
     e.preventDefault();
     const dy = touch.y - e.touches[0].clientY; // nach oben wischen = weiter
@@ -320,6 +403,11 @@ export function initDial(
     go(touch.t + dy / (geo().step * 1.3), false, Math.max(down, Math.round(touch.t)));
   };
   const onTouchEnd = () => {
+    if (isMobile()) {
+      if (touch && open) go(target);
+      touch = null;
+      return;
+    }
     if (touch && locked) go(target, true, Math.max(down, Math.round(target)));
     touch = null;
   };
@@ -343,6 +431,7 @@ export function initDial(
   // Ziehen auf der Titel-Spalte (Maus: hoch/runter, Finger: seitlich); kurzer Klick = wählen bzw. öffnen
   let drag: { x: number; y: number; t: number; touch: boolean; moved: boolean } | null = null;
   list.addEventListener("pointerdown", (e) => {
+    if (isMobile() && e.pointerType !== "mouse") return void (drag = null); // Handy: Touch-Handler oben
     drag = { x: e.clientX, y: e.clientY, t: target, touch: e.pointerType !== "mouse", moved: false };
     if (!drag.touch) list.setPointerCapture(e.pointerId);
   });
@@ -353,6 +442,13 @@ export function initDial(
     if (drag.moved) go(drag.t - d / (drag.touch ? geo().step * 1.4 : geo().step), false);
   });
   list.addEventListener("pointerup", (e) => {
+    if (isMobile() && e.pointerType !== "mouse") {
+      // Offen: Tipp auf einen Titel öffnet genau dieses Event auf der Events-Seite
+      if (!open || moved) return;
+      const li = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)?.closest<HTMLLIElement>(".evd-list li");
+      if (li) leave(li.dataset.href!);
+      return;
+    }
     if (!drag) return;
     const wasDrag = drag.moved;
     drag = null;
@@ -384,6 +480,8 @@ export function initDial(
   return {
     stop: () => {
       if (locked) unlock();
+      closeBox();
+      removeEventListener("popstate", onPop);
       io.disconnect();
       ro.disconnect();
       cancelAnimationFrame(raf);
