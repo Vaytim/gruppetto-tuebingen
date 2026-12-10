@@ -1,0 +1,85 @@
+/* Events-Stapel auf der Startseite: Box bleibt stehen, das nächste Event schiebt sich von unten darüber */
+.evs {
+  --evs-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --evs-step: 85svh; /* Scrollstrecke pro Event */
+  position: relative;
+  height: calc(100svh + (var(--n, 1) - 1) * var(--evs-step));
+  margin: clamp(2rem, 5vw, 4rem) 0;
+}
+/* oben Platz fürs feste Menü-Symbol (50px), damit es nicht über dem Titel liegt */
+.evs-sticky { position: sticky; top: 0; height: 100svh; display: grid; padding: calc(var(--gutter) + 50px + 0.6rem) var(--gutter) clamp(0.8rem, 2vw, 1.6rem); box-sizing: border-box; }
+.evs-frame { position: relative; overflow: hidden; isolation: isolate; border-radius: 10px; background: var(--navy-900); color: var(--light-100); }
+
+/* Folien liegen übereinander; ab der zweiten sind sie unten weggeschnitten (clip-path setzt das Script) */
+.evs-slide { position: absolute; inset: 0; z-index: 1; }
+.evs-slide + .evs-slide { clip-path: inset(100% 0 0 0); }
+.evs-media { position: absolute; inset: 0; overflow: hidden; }
+.evs-media img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  /* kommt leicht von unten (--t) und wandert beim Weiterscrollen etwas nach oben weg (--out) */
+  transform: translateY(calc((1 - var(--t, 1)) * 12% - var(--out, 0) * 8%)) scale(calc(1.08 - var(--t, 1) * 0.08 + 0.08));
+  will-change: transform;
+}
+.evs-slide:first-child .evs-media img { transform: translateY(calc(var(--out, 0) * -8%)) scale(1.08); }
+.evs-media::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, rgba(13, 30, 64, 0.7) 0%, rgba(13, 30, 64, 0.25) 55%, rgba(13, 30, 64, 0.35) 100%),
+    linear-gradient(180deg, rgba(13, 30, 64, 0.5) 0%, rgba(13, 30, 64, 0) 32%, rgba(13, 30, 64, 0.75) 100%);
+}
+
+/* Kopf + Zähler liegen über allen Folien */
+.evs-head { position: absolute; z-index: 5; top: clamp(1.4rem, 3vw, 2.6rem); left: clamp(1.4rem, 3vw, 2.8rem); }
+.evs-title { margin: 0; font-size: clamp(3.2rem, 8vw, 7.5rem); line-height: 0.9; letter-spacing: -0.03em; }
+.evs-title a { color: inherit; text-decoration: none; text-underline-offset: 0.1em; text-decoration-thickness: 0.05em; }
+.evs-title a:hover { text-decoration-line: underline; }
+.evs-sub { margin: 1rem 0 0; font-size: 1rem; }
+.evs-sub a { color: rgba(242, 242, 242, 0.8); text-decoration: none; text-underline-offset: 4px; }
+.evs-sub a:hover { color: #fff; text-decoration: underline; }
+.evs-count {
+  position: absolute; z-index: 5; top: clamp(1.6rem, 3.2vw, 2.9rem); right: clamp(1.4rem, 3vw, 2.8rem);
+  display: flex; align-items: center; gap: 0.9rem; font-size: 0.8rem; letter-spacing: 0.14em; color: rgba(242, 242, 242, 0.85);
+  font-variant-numeric: tabular-nums;
+}
+.evs-count i { display: block; width: clamp(3.5rem, 8vw, 7rem); height: 1px; background: rgba(242, 242, 242, 0.3); }
+.evs-count b { display: block; height: 100%; background: var(--light-100); transform: scaleX(0); transform-origin: left; }
+
+/* Infos unten links – Zeilen gleiten aus einer Maske nach oben, sobald die Folie aktiv wird */
+.evs-info {
+  position: absolute; z-index: 2; left: clamp(1.4rem, 3vw, 2.8rem); right: clamp(1.4rem, 3vw, 2.8rem); bottom: clamp(1.4rem, 3vw, 2.6rem);
+  max-width: 34rem; display: grid; justify-items: start;
+}
+.evs-l { display: block; overflow: hidden; padding-bottom: 0.08em; }
+.evs-l > * { display: block; transform: translateY(105%); opacity: 0; transition: transform 0.35s cubic-bezier(0.5, 0, 0.75, 0), opacity 0.3s ease; }
+.evs-slide.is-active .evs-l > * { transform: none; opacity: 1; transition: transform 0.8s var(--evs-ease), opacity 0.6s ease; }
+.evs-slide.is-active .evs-l:nth-child(2) > * { transition-delay: 0.05s; }
+.evs-slide.is-active .evs-l:nth-child(3) > * { transition-delay: 0.1s; }
+.evs-slide.is-active .evs-l:nth-child(4) > * { transition-delay: 0.15s; }
+.evs-slide.is-active .evs-l:nth-child(5) > * { transition-delay: 0.2s; }
+.evs-slide.is-active .evs-l:nth-child(6) > * { transition-delay: 0.25s; }
+
+.evs-kicker > * { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(242, 242, 242, 0.75); }
+.evs-date > * { font-family: var(--font-title); font-weight: 500; font-size: clamp(3.6rem, 9vw, 8.5rem); line-height: 0.95; letter-spacing: -0.04em; margin: 0.15rem 0 0.2rem; }
+.evs-name > * { font-family: var(--font-title); font-size: clamp(1.5rem, 2.4vw, 2.2rem); line-height: 1.15; }
+.evs-meta > * { margin-top: 0.35rem; color: rgba(242, 242, 242, 0.85); line-height: 1.5; }
+.evs-seats > * { margin-top: 0.8rem; font-size: 0.95rem; color: rgba(242, 242, 242, 0.85); }
+.evs-seats > :empty { margin: 0; }
+.evs-seats strong { font-family: var(--font-title); font-weight: 500; font-size: 1.7rem; color: #fff; margin-right: 0.25rem; vertical-align: -0.12em; }
+.evs .evd-seats-free { display: inline-block; padding: 0.3rem 0.7rem; border: 1px solid rgba(242, 242, 242, 0.5); border-radius: 99px; font-size: 0.85rem; }
+.evs .evd-bar { display: block; width: min(16rem, 100%); height: 4px; margin-top: 0.5rem; border-radius: 99px; background: rgba(242, 242, 242, 0.25); overflow: hidden; }
+.evs .evd-bar i { display: block; height: 100%; background: var(--light-100); }
+.evs-cta-wrap { margin-top: 1.2rem; }
+.evs-cta { background: var(--light-100); color: var(--navy-800); }
+.evs-cta:hover { background: var(--blue-500); color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .evs-media img, .evs-slide:first-child .evs-media img { transform: none; }
+  .evs-l > *, .evs-slide.is-active .evs-l > * { transition: none; }
+}
+@media (max-width: 760px) {
+  .evs { --evs-step: 75svh; }
+  .evs-title { font-size: clamp(2.8rem, 14vw, 4rem); }
+  .evs-sub { font-size: 0.9rem; }
+  .evs-count { top: 1.5rem; gap: 0.6rem; }
+  .evs-count i { width: 2.5rem; }
+}

@@ -10,7 +10,13 @@
 import Layout from "../layouts/Layout.astro";
 import { codeEventsPublic, nextRookieRide, shortDate, splitEvents } from "../lib/public-events";
 import { dialHTML } from "../lib/event-dial";
+import { stackCount, stackHTML } from "../lib/event-stack";
 import "../styles/event-dial.css";
+import "../styles/event-stack.css";
+
+// Events-Feld auf der Startseite: "stack" = Bilder schieben sich beim Scrollen übereinander (nur kommende Events),
+// "dial" = bisheriges Events-Rad. Zum Vergleichen einfach umstellen.
+const EVENTS_LAYOUT: "stack" | "dial" = "stack";
 
 const hero = {
   // Hintergrundvideo: stumm, Dauerschleife. Poster = Standbild, bis das Video lädt.
@@ -63,7 +69,8 @@ const { upcoming } = splitEvents(codeEventsPublic(), 0);
 const rookie = nextRookieRide(codeEventsPublic());
 const next = upcoming[0];
 // Events-Rad: oben vergangene, unten kommende Events – Start beim nächsten Event
-const dial = dialHTML(codeEventsPublic());
+const dial = EVENTS_LAYOUT === "dial" ? dialHTML(codeEventsPublic()) : "";
+const stack = EVENTS_LAYOUT === "stack" ? stackHTML(codeEventsPublic()) : "";
 ---
 
 <Layout title="Startseite" description="Gruppetto Tübingen – die offene Rennrad- und Gravel-Community rund um Tübingen. Weekly Rides mittwochs und donnerstags, Rookie Rides für Einsteiger:innen und eigene Events." image="/images/og-startseite.jpg" fullBleed>
@@ -121,9 +128,13 @@ const dial = dialHTML(codeEventsPublic());
   </section>
 
   <!-- 5. Events-Rad (Vorbild SWSH): Bild füllt die Box, rechts drehen sich die Titel -->
-  <section class="evd-section" aria-labelledby="evd-title">
-    <div class="evd" id="home-dial" tabindex="0" set:html={dial} />
-  </section>
+  {EVENTS_LAYOUT === "dial" ? (
+    <section class="evd-section" aria-labelledby="evd-title">
+      <div class="evd" id="home-dial" tabindex="0" set:html={dial} />
+    </section>
+  ) : (
+    <section class="evs" id="home-stack" aria-labelledby="evs-title" style={`--n:${stackCount(codeEventsPublic())}`} set:html={stack} />
+  )}
 
   <!-- 5b. Claim über einem Gruppenfoto (volle Breite) -->
   <section class="claim" aria-labelledby="claim-title">
@@ -155,10 +166,21 @@ const dial = dialHTML(codeEventsPublic());
   import { ensureAutoplay, initSmoothScroll, setScrollHold } from "../lib/motion";
   import { fetchEvents, codeEventsPublic, fetchRookieFull, nextRookieRide, shortDate, showRookieStatus, splitEvents } from "../lib/public-events";
   import { dialHTML, initDial, type SeatStatus } from "../lib/event-dial";
+  import { initStack, stackHTML } from "../lib/event-stack";
 
-  const dialBox = document.getElementById("home-dial")!;
+  // Events-Feld: Rad (#home-dial) oder Stapel (#home-stack) – je nach EVENTS_LAYOUT oben
   const dialScroll = { lenis: initSmoothScroll(), hold: setScrollHold }; // gibt das bestehende Lenis zurück
-  let dialCtl = initDial(dialBox, dialScroll);
+  const dialBox = document.getElementById("home-dial");
+  const stackBox = document.getElementById("home-stack");
+  const build = (all?: Parameters<typeof dialHTML>[0]) => {
+    if (dialBox) {
+      if (all) dialBox.innerHTML = dialHTML(all);
+      return initDial(dialBox, dialScroll);
+    }
+    if (all) stackBox!.innerHTML = stackHTML(all);
+    return initStack(stackBox!);
+  };
+  let dialCtl = build();
   // Teilnehmerzahlen der Events mit Anmeldung
   let seatStatus: SeatStatus = {};
   fetch("/api/event-status", { cache: "no-store" })
@@ -187,10 +209,9 @@ const dial = dialHTML(codeEventsPublic());
     if (!all) return;
     const { upcoming } = splitEvents(all, 0);
     // Hat die Edge Function das Rad schon mit aktuellen Daten ausgeliefert, nicht neu aufbauen
-    if (!dialBox.hasAttribute("data-live")) {
+    if (!(dialBox ?? stackBox)!.hasAttribute("data-live")) {
       dialCtl.stop();
-      dialBox.innerHTML = dialHTML(all);
-      dialCtl = initDial(dialBox, dialScroll);
+      dialCtl = build(all);
       dialCtl.setSeats(seatStatus);
     }
     const next = upcoming[0];

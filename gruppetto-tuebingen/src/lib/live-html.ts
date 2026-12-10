@@ -3,6 +3,7 @@
 // Läuft in der Netlify Edge Function (netlify/edge-functions/live-content.ts).
 // Reine String-Ersetzungen an festen Markierungen (data-…-Attribute); fehlt eine, bleibt das HTML wie es ist.
 import { dialHTML, type SeatStatus } from "./event-dial.ts";
+import { stackHTML } from "./event-stack.ts";
 import { esc, nextRookieRide, rookieDateText, safeUrl, shortDate, splitEvents, type PublicEvent } from "./public-events.ts";
 
 export interface LiveData {
@@ -77,6 +78,10 @@ export function applyLive(path: string, html: string, d: LiveData): string {
     // Events-Rad komplett neu (bis zur Endmarke) – mit Teilnehmerzahlen
     html = html.replace(/(<div\b[^>]*\sid="home-dial"[^>]*>)[\s\S]*?<i hidden data-dial-end><\/i>/, (_m, open: string) =>
       open.replace(/>$/, " data-live>") + dialHTML(d.events!, d.seats ?? {}),
+    );
+    // bzw. Events-Stapel
+    html = html.replace(/(<section\b[^>]*\sid="home-stack"[^>]*>)[\s\S]*?<i hidden data-stack-end><\/i>/, (_m, open: string) =>
+      open.replace(/>$/, " data-live>") + stackHTML(d.events!, d.seats ?? {}),
     );
   }
 

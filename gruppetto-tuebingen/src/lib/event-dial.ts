@@ -24,10 +24,10 @@ interface DialItem {
   reg: boolean;
 }
 
-const weekday = (iso: string) =>
+export const weekday = (iso: string) =>
   new Intl.DateTimeFormat("de-DE", { weekday: "long", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
 // Großes Datum unten links: Tag.Monat. – oder „tbd.“, wenn der Termin noch nicht feststeht
-const bigDate = (e: PublicEvent) => (hasDate(e) ? `${e.dateISO.slice(8, 10)}.${e.dateISO.slice(5, 7)}.` : "tbd.");
+export const bigDate = (e: PublicEvent) => (hasDate(e) ? `${e.dateISO.slice(8, 10)}.${e.dateISO.slice(5, 7)}.` : "tbd.");
 
 /** Reihenfolge: vergangene (älteste oben) → kommende (aufsteigend) → „Mehr folgt“ */
 function dialItems(all: PublicEvent[]) {
@@ -82,7 +82,7 @@ function dialItems(all: PublicEvent[]) {
 }
 
 /** Zeile mit Teilnehmerzahl (leer, wenn es nichts anzuzeigen gibt) */
-function seatsHTML(kind: string, reg: boolean, s?: SeatStatus[string]): string {
+export function seatsHTML(kind: string, reg: boolean, s?: SeatStatus[string]): string {
   if (kind === "upcoming" && !reg) return `<span class="evd-seats-free">Kostenlos · ohne Anmeldung</span>`;
   if (!reg || !s) return "";
   if (kind === "past") return `<strong>${s.taken}</strong> Teilnehmer:innen`;
