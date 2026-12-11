@@ -271,14 +271,15 @@ function card(r: AdminRow, status: "heute" | "kommend" | "vergangen") {
 </article>`;
 }
 
-function editorForm(e?: AdminRow) {
+function editorForm(e?: AdminRow, note = "") {
   const isCode = e?.source === "code";
   const timeValue = e ? (isCode ? e.time : e.time) : "";
   // Event aus der Verwaltung ohne festes Datum („tbd“)?
   const isTbd = !!e && !isCode && !/^\d{4}-\d{2}-\d{2}$/.test(e.dateISO ?? "");
   return `<details class="ev-editor" id="editor" ${e ? "open" : ""}>
 <summary>${e ? `Event bearbeiten: ${h(e.title)}` : "Neues Event anlegen"}</summary>
-<form class="ev-form" method="post" action="?tab=events&action=event-save" enctype="multipart/form-data" id="ev-form">
+<form class="ev-form" method="post" action="?tab=events&action=event-save#ev-msg" enctype="multipart/form-data" id="ev-form">
+  ${note}
   ${e ? `<input type="hidden" name="id" value="${h(e.id)}"><input type="hidden" name="source" value="${e.source}">` : ""}
   <input type="hidden" name="newVideoId" id="ev-new-video">
   <label class="full">Titel *<input name="title" required maxlength="120" value="${h(e?.title ?? "")}"></label>
@@ -349,7 +350,7 @@ function registrationFieldset(e?: AdminRow) {
     <label>Anmeldeschluss <span class="muted">(leer = Event-Tag, 0:00 Uhr)</span><input type="datetime-local" name="regClosesAt" value="${h(closes)}"></label>
     <label>Erste Startnummer <span class="muted">(Standard 1${b.hasAny ? ", nach der ersten Anmeldung nicht mehr änderbar" : ""})</span><input type="number" name="regFirst" min="1" step="1" value="${reg?.firstStartNumber ? h(String(reg.firstStartNumber)) : ""}" placeholder="1" ${b.hasAny ? "readonly" : ""}></label>
     <label class="check full"><input type="checkbox" name="regPaused" value="1" ${reg?.paused ? "checked" : ""}> Anmeldung pausieren <span class="muted">(keine neuen Anmeldungen, bestehende bleiben gültig)</span></label>
-    <p class="full muted" style="margin:0">Preisänderungen gelten für neue Anmeldungen. Wer schon bezahlt hat, behält seinen Betrag. Die Teilnehmerzahl kann nicht unter die Zahl der bereits belegten Plätze gesenkt werden.${b.hasAny ? " Weil es schon Anmeldungen gibt, lässt sich die Anmeldung nur noch pausieren, nicht mehr ganz entfernen." : ""}</p>
+    <p class="full muted" style="margin:0">Preisänderungen gelten für neue Anmeldungen. Wer schon bezahlt hat, behält seinen Betrag. Die Teilnehmerzahl kann nicht unter die Zahl der bereits belegten Plätze gesenkt werden.${b.active + b.pending > 0 ? " Weil es schon gültige Anmeldungen gibt, lässt sich die Anmeldung nur noch pausieren, nicht mehr ganz entfernen." : ""}</p>
   </fieldset>`;
 }
 
@@ -551,8 +552,10 @@ export async function eventsAdminBody(store: LedgerStore, opts: { editId?: strin
       ? `<section class="ev-section"><h2>${title} <small>${list.length}${hint}</small></h2><div class="ev-grid">${list.map((r) => card(r, status)).join("")}</div></section>`
       : "";
 
-  return `${opts.flash ? `<div class="note">${h(opts.flash)}</div>` : ""}
-${opts.error ? `<div class="note warn">${h(opts.error)}</div>` : ""}
+  // Fehler beim Speichern erscheinen direkt im geöffneten Editor (die Seite springt nach dem Absenden zu #ev-msg)
+  const errorInEditor = !!(opts.error && editing);
+  return `${opts.flash ? `<div class="note" id="ev-msg">${h(opts.flash)}</div>` : ""}
+${opts.error && !errorInEditor ? `<div class="note warn" id="ev-msg">${h(opts.error)}</div>` : ""}
 <div class="ev-stats">
   <div class="card"><span class="muted">Heute</span><b>${heute.length}</b></div>
   <div class="card"><span class="muted">Kommend</span><b>${kommend.length}</b></div>
@@ -560,7 +563,7 @@ ${opts.error ? `<div class="note warn">${h(opts.error)}</div>` : ""}
   <div class="card"><span class="muted">Mit Reel</span><b>${withReel}</b></div>
   <div class="card"><span class="muted">Angemeldet (kommend)</span><b>${upcomingBooked}</b></div>
 </div>
-${editorForm(editing)}
+${editorForm(editing, errorInEditor ? `<div class="note warn full" id="ev-msg" role="alert">${h(opts.error!)}</div>` : "")}
 <div class="ev-toolbar">
   <div class="chips" role="group" aria-label="Filter">
     <button type="button" data-filter="alle" aria-pressed="true">Alle</button>
@@ -625,8 +628,10 @@ function readRegistration(
 ): { reg?: Registration; error?: string } {
   const str = (k: string) => String(form.get(k) ?? "").trim();
   if (!form.get("regEnabled")) {
-    if (booking.hasAny && current)
-      return { error: "Für dieses Event gibt es schon Anmeldungen. Die Anmeldung kann nicht entfernt, nur pausiert werden." };
+    // Nur blockieren, wenn es noch gültige Anmeldungen gibt oder gerade jemand bezahlt.
+    // Abgebrochene Bezahlungen und stornierte/erstattete Anmeldungen zählen nicht.
+    if (booking.active + booking.pending > 0 && current)
+      return { error: `Für dieses Event gibt es ${booking.active + booking.pending} gültige Anmeldung${booking.active + booking.pending === 1 ? "" : "en"}. Die Anmeldung kann deshalb nicht entfernt, nur pausiert werden.` };
     return { reg: undefined };
   }
   const price = Number(str("regPrice").replace(",", "."));
