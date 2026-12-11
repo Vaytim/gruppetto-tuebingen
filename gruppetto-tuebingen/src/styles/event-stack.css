@@ -10,17 +10,14 @@
 .evs-sticky { position: sticky; top: 0; height: 100svh; display: grid; padding: calc(var(--gutter) + 50px + 0.6rem) var(--gutter) clamp(0.8rem, 2vw, 1.6rem); box-sizing: border-box; }
 .evs-frame { position: relative; overflow: hidden; isolation: isolate; border-radius: 10px; background: var(--navy-900); color: var(--light-100); }
 
-/* Folien liegen übereinander; ab der zweiten sind sie unten weggeschnitten (clip-path setzt das Script) */
-.evs-slide { position: absolute; inset: 0; z-index: 1; }
-.evs-slide + .evs-slide { clip-path: inset(100% 0 0 0); }
+/* Folien liegen übereinander; das Script schiebt sie per transform herein (kein clip-path → kein Ruckeln) */
+.evs-frame { contain: paint; }
+.evs-slide { position: absolute; inset: 0; z-index: 1; overflow: hidden; will-change: transform; backface-visibility: hidden; }
+.evs-slide + .evs-slide { transform: translate3d(0, 100%, 0); }
+.evs-inner { position: absolute; inset: 0; will-change: transform; }
+.evs-slide + .evs-slide .evs-inner { transform: translate3d(0, -100%, 0); }
 .evs-media { position: absolute; inset: 0; overflow: hidden; }
-.evs-media img {
-  width: 100%; height: 100%; object-fit: cover; display: block;
-  /* kommt leicht von unten (--t) und wandert beim Weiterscrollen etwas nach oben weg (--out) */
-  transform: translateY(calc((1 - var(--t, 1)) * 12% - var(--out, 0) * 8%)) scale(calc(1.08 - var(--t, 1) * 0.08 + 0.08));
-  will-change: transform;
-}
-.evs-slide:first-child .evs-media img { transform: translateY(calc(var(--out, 0) * -8%)) scale(1.08); }
+.evs-media img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.08); will-change: transform; }
 .evs-media::after {
   content: ""; position: absolute; inset: 0;
   background:
@@ -73,7 +70,7 @@
 .evs-cta:hover { background: var(--blue-500); color: #fff; }
 
 @media (prefers-reduced-motion: reduce) {
-  .evs-media img, .evs-slide:first-child .evs-media img { transform: none; }
+  .evs-media img { transform: none; will-change: auto; }
   .evs-l > *, .evs-slide.is-active .evs-l > * { transition: none; }
 }
 @media (max-width: 760px) {

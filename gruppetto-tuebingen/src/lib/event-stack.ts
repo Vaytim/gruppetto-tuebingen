@@ -63,7 +63,8 @@ export function stackHTML(all: PublicEvent[], seats: SeatStatus = {}): string {
   const slides = items
     .map(
       (it, i) => `<article class="evs-slide${i === 0 ? " is-active" : ""}" data-id="${esc(it.id)}" data-kind="${it.kind}" data-reg="${it.reg ? 1 : 0}"${i ? " inert" : ""}>
-  <div class="evs-media"><img src="${esc(it.img)}" alt="" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} /></div>
+  <div class="evs-inner">
+  <div class="evs-media"><img src="${esc(it.img)}" alt="" ${i === 0 ? 'fetchpriority="high"' : 'decoding="async"'} /></div>
   <div class="evs-info">
     ${line("evs-kicker", esc(it.kicker))}
     ${line("evs-date", esc(it.date))}
@@ -71,6 +72,7 @@ export function stackHTML(all: PublicEvent[], seats: SeatStatus = {}): string {
     ${line("evs-meta", esc(it.meta))}
     ${line("evs-seats", seatsHTML(it.kind, it.reg, seats[it.id]))}
     <span class="evs-l evs-cta-wrap"><span><a class="btn evs-cta" href="${esc(it.href)}">${esc(it.cta)} →</a></span></span>
+  </div>
   </div>
 </article>`,
     )
@@ -108,23 +110,33 @@ export function initStack(root: HTMLElement) {
     if (cur) cur.textContent = pad(i + 1);
   };
 
+  // Nur transform (läuft auf der GPU, ohne Neuzeichnen): Die Folie fährt von unten herein, ihr Inhalt
+  // fährt gleich weit in die Gegenrichtung – so wirkt es wie eine Kante, die über ein stehendes Bild wandert.
+  const inners = slides.map((el) => el.querySelector<HTMLElement>(".evs-inner")!);
+  const imgs = slides.map((el) => el.querySelector<HTMLElement>(".evs-media img")!);
+  const last = new WeakMap<HTMLElement, string>(); // nur schreiben, wenn sich der Wert ändert
+  const set = (el: HTMLElement, v: string) => {
+    if (last.get(el) === v) return;
+    last.set(el, v);
+    el.style.transform = v;
+  };
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   const update = () => {
     raf = 0;
     if (n < 2) return;
     const r = root.getBoundingClientRect();
+    if (r.bottom < -innerHeight || r.top > innerHeight * 2) return; // weit außerhalb: nichts tun
     const range = r.height - innerHeight; // Strecke, auf der die Box stehen bleibt
     const p = Math.min(1, Math.max(0, -r.top / Math.max(1, range))) * (n - 1); // 0 … n-1
-    for (let i = 1; i < n; i++) {
-      const t = Math.min(1, Math.max(0, p - (i - 1))); // Fortschritt des Übergangs zu Folie i
-      const s = slides[i].style;
-      s.clipPath = `inset(${((1 - t) * 100).toFixed(3)}% 0 0 0)`;
-      s.setProperty("--t", t.toFixed(4));
+    for (let i = 0; i < n; i++) {
+      const t = i === 0 ? 1 : Math.min(1, Math.max(0, p - (i - 1))); // wie weit Folie i hereingefahren ist
+      const out = Math.min(1, Math.max(0, p - i)); // wie weit sie schon überdeckt wird
+      const y = (1 - t) * 100;
+      set(slides[i], `translate3d(0,${y.toFixed(2)}%,0)`);
+      set(inners[i], `translate3d(0,${(-y).toFixed(2)}%,0)`);
+      if (!reduce) set(imgs[i], `translate3d(0,${((1 - t) * 12 - out * 8).toFixed(2)}%,0) scale(1.08)`);
     }
-    // Die darunterliegende Folie wandert leicht nach oben weg (Parallaxe)
-    slides.forEach((el, i) => {
-      const out = Math.min(1, Math.max(0, p - i));
-      el.style.setProperty("--out", out.toFixed(4));
-    });
     setActive(Math.min(n - 1, Math.round(p)));
     if (bar) bar.style.transform = `scaleX(${(p / (n - 1)).toFixed(4)})`;
   };
