@@ -80,7 +80,7 @@ export function stackHTML(all: PublicEvent[], seats: SeatStatus = {}): string {
     ${slides}
     <div class="evs-head">
       <h2 id="evs-title" class="evs-title"><a href="/events">Events</a></h2>
-      <p class="evs-sub"><a href="/events">Alle Events – plus Fotos &amp; Videos →</a></p>
+      <p class="evs-sub"><a href="/events">Alle Events plus Fotos &amp; Videos →</a></p>
     </div>
     <div class="evs-count" aria-hidden="true"><span><span data-evs-cur>01</span> / ${pad(items.length)}</span><i><b></b></i></div>
   </div>

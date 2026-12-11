@@ -26,7 +26,7 @@ const partners: Partner[] = [
     place: "Gomaringen",
     url: "https://bikes-bones.de",
     about:
-      "Physio-Bikefitting für Rennrad, Gravel und Zeitfahren – durchgeführt von Physiotherapeuten – sowie Leistungsdiagnostik auf dem Rad. Das Studio liegt bei Tübingen in Gomaringen.",
+      "Physio-Bikefitting für Rennrad, Gravel und Zeitfahren, durchgeführt von Physiotherapeuten, sowie Leistungsdiagnostik auf dem Rad. Das Studio liegt bei Tübingen in Gomaringen.",
     perk: "10 % Rabatt aufs Bikefitting, wenn du es im Gruppetto-Trikot machst.",
   },
   {
@@ -45,7 +45,7 @@ const partners: Partner[] = [
     place: "Ehingen-Berg",
     url: "https://www.bergbier.de",
     about:
-      "Familienbrauerei, die seit 1466 auf der Schwäbischen Alb braut – mit offener Bottich-Gärung und mehreren alkoholfreien Sorten. Über die Berg Brauerei beziehen wir die Getränke für unsere Events.",
+      "Familienbrauerei, die seit 1466 auf der Schwäbischen Alb braut, mit offener Bottich-Gärung und mehreren alkoholfreien Sorten. Über die Berg Brauerei beziehen wir die Getränke für unsere Events.",
   },
   {
     slug: "ultrasports",
@@ -54,7 +54,7 @@ const partners: Partner[] = [
     place: "Kusterdingen",
     url: "https://www.ultrasports.com",
     about:
-      "Sportnahrung aus Kusterdingen für Ausdauersportler – von der Basisversorgung bis zur Verpflegung in Training und Wettkampf. ultraSPORTS unterstützt uns mit Trinkflaschen und Supplements für unsere Ausfahrten und Events.",
+      "Sportnahrung aus Kusterdingen für Ausdauersportler, von der Basisversorgung bis zur Verpflegung in Training und Wettkampf. ultraSPORTS unterstützt uns mit Trinkflaschen und Supplements für unsere Ausfahrten und Events.",
   },
 ];
 
@@ -68,12 +68,12 @@ const logoOf = (slug: string) => {
 const list = partners.map((p) => ({ ...p, logo: logoOf(p.slug) }));
 ---
 
-<Layout title="Partner & Sponsoren" description="Mit wem Gruppetto Tübingen zusammenarbeitet – von Bikefitting über Sportnahrung bis zu den Getränken für unsere Events.">
+<Layout title="Partner & Sponsoren" description="Mit wem Gruppetto Tübingen zusammenarbeitet: von Bikefitting über Sportnahrung bis zu den Getränken für unsere Events.">
   <section class="pa-hero">
     <p class="pa-kicker">Partner & Sponsoren</p>
     <h1 class="pa-title">Gemeinsam unterwegs</h1>
     <p class="pa-lead">
-      Vieles, was das Gruppetto ausmacht, wäre ohne Unterstützung nicht möglich. Hier zeigen wir, mit wem wir zusammenarbeiten – und was du als Teil des Gruppettos davon hast.
+      Vieles, was das Gruppetto ausmacht, wäre ohne Unterstützung nicht möglich. Hier zeigen wir, mit wem wir zusammenarbeiten und was du als Teil des Gruppettos davon hast.
     </p>
   </section>
 
@@ -87,7 +87,7 @@ const list = partners.map((p) => ({ ...p, logo: logoOf(p.slug) }));
     <ul>
       {list.map((p) => (
         <li>
-          <a href={p.url} target="_blank" rel="noopener" aria-label={`${p.name} – Website`}>
+          <a href={p.url} target="_blank" rel="noopener" aria-label={`Website von ${p.name}`}>
             {p.logo ? <img src={p.logo} alt={p.name} loading="lazy" /> : <span class="pa-wordmark">{p.name}</span>}
           </a>
         </li>
@@ -99,7 +99,7 @@ const list = partners.map((p) => ({ ...p, logo: logoOf(p.slug) }));
     {list.map((p) => (
       <article class="pa-partner" id={p.slug}>
         <header class="pa-partner-head">
-          <a class="pa-partner-logo" href={p.url} target="_blank" rel="noopener" aria-label={`${p.name} – Website`}>
+          <a class="pa-partner-logo" href={p.url} target="_blank" rel="noopener" aria-label={`Website von ${p.name}`}>
             {p.logo ? <img src={p.logo} alt="" loading="lazy" /> : <span class="pa-wordmark">{p.name}</span>}
           </a>
           <div>
@@ -130,7 +130,7 @@ const list = partners.map((p) => ({ ...p, logo: logoOf(p.slug) }));
   <section class="pa-cta">
     <h2>Partner werden</h2>
     <p>
-      Über 1000 Radbegeisterte, regelmäßige Ausfahrten und eigene Events in und um Tübingen: Wenn du mit uns etwas auf die Beine stellen möchtest, melde dich gerne – wir freuen uns auf deine Idee.
+      Über 1000 Radbegeisterte, regelmäßige Ausfahrten und eigene Events in und um Tübingen: Wenn du mit uns etwas auf die Beine stellen möchtest, melde dich gerne. Wir freuen uns auf deine Idee.
     </p>
     <a class="btn" href="#kontakt">Schreib uns</a>
   </section>

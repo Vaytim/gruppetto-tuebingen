@@ -23,7 +23,7 @@ interface Props {
 
 const {
   title,
-  description = "Gruppetto Tübingen – die offene Rennrad-Community aus Tübingen. Gemeinsame Ausfahrten, Rookie Rides und eigene Events.",
+  description = "Gruppetto Tübingen ist die offene Rennrad-Community aus Tübingen. Gemeinsame Ausfahrten, Rookie Rides und eigene Events.",
   fullBleed = false,
   image = "/images/og-ueber-uns.jpg",
 } = Astro.props;
@@ -133,7 +133,7 @@ const footerColumns = [
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Menü öffnen">
         <span class="menu-icon" aria-hidden="true"><span></span><span></span></span>
       </button>
-      <a href="/" class="wordmark" aria-label="Gruppetto Tübingen – Startseite">
+      <a href="/" class="wordmark" aria-label="Gruppetto Tübingen, zur Startseite">
         <span>gruppetto</span><span>tübingen</span>
       </a>
     </header>
@@ -172,7 +172,7 @@ const footerColumns = [
       <section class="contact" id="kontakt" aria-labelledby="kontakt-title">
         <div class="contact-intro">
           <h2 id="kontakt-title">Schreib uns</h2>
-          <p>Fragen zu den Rides, Ideen für Events oder Lust, das Gruppetto mitzugestalten? Schick uns eine Nachricht – wir melden uns so schnell wie möglich.</p>
+          <p>Fragen zu den Rides, Ideen für Events oder Lust, das Gruppetto mitzugestalten? Schick uns eine Nachricht, wir melden uns so schnell wie möglich.</p>
         </div>
         <form class="contact-form" method="post" action="/api/kontakt" novalidate>
           <label class="cf-field">
@@ -606,7 +606,7 @@ const footerColumns = [
             form.reset();
             (form.elements.namedItem("t") as HTMLInputElement).value = String(Date.now());
             (form.elements.namedItem("page") as HTMLInputElement).value = location.pathname;
-            show("Danke! Deine Nachricht ist angekommen – wir melden uns bald.");
+            show("Danke! Deine Nachricht ist angekommen. Wir melden uns bald.");
           } catch (err) {
             show((err as Error).message || "Die Nachricht konnte nicht verschickt werden.", true);
           } finally {

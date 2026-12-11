@@ -22,7 +22,7 @@ const steps = [
   },
   {
     title: "Ohne Helm kein Ride",
-    text: "Der Helm ist bei jeder Ausfahrt Pflicht. Ohne Helm können wir dich leider nicht mitnehmen – da machen wir keine Ausnahme.",
+    text: "Der Helm ist bei jeder Ausfahrt Pflicht. Ohne Helm können wir dich leider nicht mitnehmen, da machen wir keine Ausnahme.",
   },
   {
     title: "Keine Frage ist zu klein",
@@ -38,11 +38,11 @@ const facts = [
   },
   {
     title: "Zusagen",
-    html: `Ein kurzes „Ja“ auf Strava reicht – dann wissen wir, mit wie vielen Leuten wir rechnen können. Pro Rookie Ride ist Platz für maximal 20 Leute. Alle Neuigkeiten bekommst du in unserem <a href="${STRAVA}" target="_blank" rel="noopener">Strava Club</a>.`,
+    html: `Ein kurzes „Ja“ auf Strava reicht, dann wissen wir, mit wie vielen Leuten wir rechnen können. Pro Rookie Ride ist Platz für maximal 20 Leute. Alle Neuigkeiten bekommst du in unserem <a href="${STRAVA}" target="_blank" rel="noopener">Strava Club</a>.`,
   },
   {
     title: "Tempo",
-    html: `Bei den Rookie Rides gibt die Gruppe das Tempo vor, nicht die Uhr. Wenn du dich sicherer fühlst, warten unsere anderen Gruppen auf dich: Sie fahren einen Schnitt von rund 24 bis über 30 km/h – gemessen über die ganze Strecke, Anstiege inklusive.`,
+    html: `Bei den Rookie Rides gibt die Gruppe das Tempo vor, nicht die Uhr. Wenn du dich sicherer fühlst, warten unsere anderen Gruppen auf dich: Sie fahren einen Schnitt von rund 24 bis über 30 km/h, gemessen über die ganze Strecke inklusive Anstiege.`,
   },
   {
     title: "Strecke",
@@ -58,7 +58,7 @@ const facts = [
   },
   {
     title: "Vor dem Start",
-    html: `Sag kurz Bescheid, dass du zum ersten Mal dabei bist – dann haben dich die Ride Leader gleich im Blick. Unterwegs gilt die StVO, und wir nehmen Rücksicht aufeinander.`,
+    html: `Sag kurz Bescheid, dass du zum ersten Mal dabei bist. Dann haben dich die Ride Leader gleich im Blick. Unterwegs gilt die StVO, und wir nehmen Rücksicht aufeinander.`,
   },
   {
     title: "Panne unterwegs",
@@ -70,21 +70,21 @@ const facts = [
   },
   {
     title: "Nach der Runde",
-    html: `Oft sitzen wir danach noch zusammen – wo genau, ergibt sich spontan. Komm gerne mit!`,
+    html: `Oft sitzen wir danach noch zusammen. Wo genau, ergibt sich spontan. Komm gerne mit!`,
   },
 ];
 ---
 
-<Layout title="Rookies" description="Rookie Rides von Gruppetto Tübingen – Gruppe fahren lernen, ohne Tempovorgabe und ohne Stress." fullBleed>
+<Layout title="Rookies" description="Rookie Rides von Gruppetto Tübingen: Gruppe fahren lernen, ohne Tempovorgabe und ohne Stress." fullBleed>
   <section class="rk-hero">
     <p class="rk-kicker">Rookie Rides · seit 2026</p>
     <h1 class="rk-title"><span>Gruppetto</span><span>Rookies</span></h1>
     <div class="rk-intro">
       <p class="rk-lead">
-        Du bist ganz neu in der Rad-Bubble, hast gerade ein neues Rad, bist aber noch nie wirklich in einer Gruppe gefahren? Genau dafür gibt es die Rookie Rides – dein Einstieg ins Gruppenfahren.
+        Du bist ganz neu in der Rad-Bubble, hast gerade ein neues Rad, bist aber noch nie wirklich in einer Gruppe gefahren? Genau dafür gibt es die Rookie Rides, deinen Einstieg ins Gruppenfahren.
       </p>
       <p>
-        Wir zeigen dir, welche Handzeichen man braucht, was die Dos and Don’ts sind und worauf man in der Gruppe achten sollte. Bei diesen Touren gibt es feste Ride Leader, die dir alles erklären – aktuell sind das Max und Tim. Und du bist nicht allein: Pro Rookie Ride fahren bis zu 20 Leute mit.
+        Wir zeigen dir, welche Handzeichen man braucht, was die Dos and Don’ts sind und worauf man in der Gruppe achten sollte. Bei diesen Touren gibt es feste Ride Leader, die dir alles erklären. Aktuell sind das Max und Tim. Und du bist nicht allein: Pro Rookie Ride fahren bis zu 20 Leute mit.
       </p>
     </div>
   </section>
@@ -130,7 +130,7 @@ const facts = [
 
   <section class="rk-guide" aria-labelledby="rk-guide-title">
     <h2 id="rk-guide-title">Gut zu wissen für deinen ersten Ride</h2>
-    <p class="rk-guide-lead">Diese Regeln und Hinweise gelten für alle unsere Ausfahrten – nicht nur für die Rookie Rides.</p>
+    <p class="rk-guide-lead">Diese Regeln und Hinweise gelten für alle unsere Ausfahrten, nicht nur für die Rookie Rides.</p>
     <ol class="rk-list">
       {facts.map((f, i) => (
         <li>

@@ -27,11 +27,11 @@ const hero = {
 };
 
 const intro =
-  "Gruppetto Tübingen ist eine lokale Rennrad-Community rund um Tübingen – gemeinsame Ausfahrten, eine offene Community für Neueinsteiger:innen und unterschiedlichste Events. Alle werden hier fündig.";
+  "Gruppetto Tübingen ist eine lokale Rennrad-Community rund um Tübingen: gemeinsame Ausfahrten, eine offene Community für Neueinsteiger:innen und unterschiedlichste Events. Alle werden hier fündig.";
 
 const tiles = [
-  { title: "Weekly Rides", href: "/rides", text: "Regelmäßige Rides für alle Levels – vom entspannten Grundlagentraining bis zur zügigen Ausfahrt.", image: "/images/weekly-rides.jpg" },
-  { title: "Events", href: "/events", text: "Ausfahrten, Workshops und unser Saisonabschluss – alle Termine auf einen Blick.", image: "/images/events-everesting.jpg" },
+  { title: "Weekly Rides", href: "/rides", text: "Regelmäßige Rides für alle Levels, vom entspannten Grundlagentraining bis zur zügigen Ausfahrt.", image: "/images/weekly-rides.jpg" },
+  { title: "Events", href: "/events", text: "Ausfahrten, Workshops und unser Saisonabschluss. Alle Termine auf einen Blick.", image: "/images/events-everesting.jpg" },
   { title: "Über uns", href: "/ueber-uns", text: "Wer wir sind, wie wir fahren und wie du Anschluss findest.", image: "/images/ueber-uns.jpg" },
   { title: "Shop", href: "/shop", text: "Season 2026 Kit, Sticker und mehr aus der Gruppetto-Ausrüstung.", image: "/images/shop-collage.jpg" },
 ];
@@ -40,7 +40,7 @@ const tiles = [
 const claim = {
   image: "/images/claim-gruppe.jpg",
   headline: "Wir stehen für Ausfahrten, bei denen keiner zurückbleibt.",
-  text: "Egal ob erste Ausfahrt oder hundertste – wir fahren zusammen los und kommen zusammen an. Offen für alle, kostenlos, mitten in Tübingen.",
+  text: "Egal ob erste Ausfahrt oder hundertste, wir fahren zusammen los und kommen zusammen an. Offen für alle, kostenlos, mitten in Tübingen.",
   cta: { label: "Mehr über uns", href: "/ueber-uns" },
 };
 
@@ -56,8 +56,8 @@ const SPATZWEAR = "https://www.spatzwear-custom.com/collections/gruppetto-tu";
 const shopBand = {
   title: "Gruppetto-Shop",
   items: [
-    { title: "Season 2026 Kit – Trikot", note: "Bei Spatzwear erhältlich", image: "/images/kit/trikot-vorne.jpg", href: SPATZWEAR },
-    { title: "Season 2026 Kit – Bib", note: "Bei Spatzwear erhältlich", image: "/images/kit/bib.jpg", href: SPATZWEAR },
+    { title: "Season 2026 Kit: Trikot", note: "Bei Spatzwear erhältlich", image: "/images/kit/trikot-vorne.jpg", href: SPATZWEAR },
+    { title: "Season 2026 Kit: Bib", note: "Bei Spatzwear erhältlich", image: "/images/kit/bib.jpg", href: SPATZWEAR },
     { title: "Gruppetto Sticker Set", note: "Bald verfügbar", image: "" /* noch kein Foto – weiße Fläche */, href: "/shop" },
   ],
   cta: { label: "Zum Shop", href: "/shop" },
@@ -73,7 +73,7 @@ const dial = EVENTS_LAYOUT === "dial" ? dialHTML(codeEventsPublic()) : "";
 const stack = EVENTS_LAYOUT === "stack" ? stackHTML(codeEventsPublic()) : "";
 ---
 
-<Layout title="Startseite" description="Gruppetto Tübingen – die offene Rennrad- und Gravel-Community rund um Tübingen. Weekly Rides mittwochs und donnerstags, Rookie Rides für Einsteiger:innen und eigene Events." image="/images/og-startseite.jpg" fullBleed>
+<Layout title="Startseite" description="Gruppetto Tübingen ist die offene Rennrad- und Gravel-Community rund um Tübingen. Weekly Rides mittwochs und donnerstags, Rookie Rides für Einsteiger:innen und eigene Events." image="/images/og-startseite.jpg" fullBleed>
   <!-- 1. Hero -->
   <section class="hero">
     <video class="hero-img" poster={hero.poster} autoplay muted loop playsinline preload="auto" aria-hidden="true">

@@ -51,7 +51,7 @@ export default async (req: Request) => {
   if (!EMAIL_RE.test(email)) return json({ error: "Bitte gib eine gültige E-Mail-Adresse an." }, 400);
 
   if (await hit(ledgerStore(), "kontakt", req, LIMIT))
-    return json({ error: "Zu viele Nachrichten – bitte versuch es später noch einmal." }, 429);
+    return json({ error: "Zu viele Nachrichten. Bitte versuch es später noch einmal." }, 429);
 
   const to = process.env.KONTAKT_EMPFAENGER || KONTAKT_EMPFAENGER || (process.env.GRUPPETTO_TESTMODUS === "1" ? "kontakt@test.local" : "");
   if (!to) {
@@ -75,7 +75,7 @@ export default async (req: Request) => {
   <p style="margin:0 0 4px"><b>E-Mail:</b> <a href="mailto:${h(email)}" style="color:#0f4abf">${h(email)}</a></p>
   ${page ? `<p style="margin:0 0 16px;color:#04328c;font-size:14px">Gesendet von: ${h(page)}</p>` : ""}
   <div style="background:#fff;border-radius:12px;padding:18px;white-space:pre-wrap;line-height:1.5">${h(message)}</div>
-  <p style="margin:20px 0 0;font-size:13px;color:#04328c">Einfach auf diese Mail antworten – die Antwort geht direkt an ${h(email)}.</p>
+  <p style="margin:20px 0 0;font-size:13px;color:#04328c">Einfach auf diese Mail antworten, die Antwort geht direkt an ${h(email)}.</p>
 </div></body></html>`,
     });
   } catch (err) {

@@ -14,11 +14,11 @@ const faq = [
   },
   {
     q: "Muss ich mich anmelden?",
-    html: `Nicht zwingend. Ein kurzes „Ja“ auf Strava hilft uns aber sehr beim Planen. Tritt am besten unserem <a href="${STRAVA}" target="_blank" rel="noopener">Strava Club</a> bei – dort erfährst du alles zuerst.`,
+    html: `Nicht zwingend. Ein kurzes „Ja“ auf Strava hilft uns aber sehr beim Planen. Tritt am besten unserem <a href="${STRAVA}" target="_blank" rel="noopener">Strava Club</a> bei. Dort erfährst du alles zuerst.`,
   },
   {
     q: "Wie schnell wird gefahren?",
-    html: `Wir bieten regelmäßig <a href="/rookies">Rookie Rides</a> an, bei denen das Tempo überhaupt keine Rolle spielt. Daneben gibt es Gruppen mit einem Schnitt von etwa 24 bis über 30 km/h – gemessen über die ganze Runde, Anstiege inklusive. Wenn du unsicher bist, starte einfach mit einem Rookie Ride.`,
+    html: `Wir bieten regelmäßig <a href="/rookies">Rookie Rides</a> an, bei denen das Tempo überhaupt keine Rolle spielt. Daneben gibt es Gruppen mit einem Schnitt von etwa 24 bis über 30 km/h, gemessen über die ganze Runde inklusive Anstiege. Wenn du unsicher bist, starte einfach mit einem Rookie Ride.`,
   },
   {
     q: "Wie lang sind die Runden?",
@@ -33,7 +33,7 @@ const faq = [
     html: `Helm (Pflicht), Ersatzschlauch, Pumpe oder CO₂-Kartusche, Trinkflasche und etwas zu essen. In der dunklen Jahreszeit außerdem Licht vorne und hinten.`,
   },
   {
-    q: "Ich bin neu im Gruppenfahren – geht das?",
+    q: "Ich bin neu im Gruppenfahren. Geht das trotzdem?",
     html: `Klar. Sag vor dem Start einfach Bescheid, dass du zum ersten Mal dabei bist, und frag nach den Ride Leadern. Sie erklären dir die wichtigsten Handzeichen und wie wir als Gruppe fahren. Wir halten uns an die StVO und fahren rücksichtsvoll.`,
   },
   {
@@ -53,10 +53,10 @@ const faq = [
 // Team – Fotos als public/images/team/<slug>.jpg ablegen (Hochformat 4:5).
 // Fehlt ein Foto, erscheinen die Initialen. `line` ist ein kurzer, scherzhafter Satz (optional).
 const team = [
-  { slug: "simon-vogel", name: "Simon Vogel", role: "Gründer", line: "Eigentlich Schwimmer – findet aber, wer Rennrad fährt, kommt um Triathlon nicht mehr herum." },
+  { slug: "simon-vogel", name: "Simon Vogel", role: "Gründer", line: "Eigentlich Schwimmer, findet aber, wer Rennrad fährt, kommt um Triathlon nicht mehr herum." },
   { slug: "max-gerz", name: "Max Gerz", role: "Mitgründer", line: "Versucht fieberhaft, möglichst wenig zu arbeiten, damit mehr Zeit fürs Radfahren bleibt." },
   { slug: "leon-koschel", name: "Leon Koschel", role: "Organisation", line: "Glaubt immer noch, dass ihn das Gym davor rettet, durchs Rennradfahren seine Muskeln zu verlieren." },
-  { slug: "tim-hitzler", name: "Tim Hitzler", role: "Organisation / Social Media", line: "Kann eigentlich alles, outsourct aber gern an die KI. Nur den Kaffee brüht er noch selbst – da traut er niemandem." },
+  { slug: "tim-hitzler", name: "Tim Hitzler", role: "Organisation / Social Media", line: "Kann eigentlich alles, outsourct aber gern an die KI. Nur den Kaffee brüht er noch selbst, da traut er niemandem." },
 ].map((m) => {
   const src = `/images/team/${m.slug}.jpg`;
   return {
@@ -70,35 +70,35 @@ const timeline = [
   {
     year: "2024",
     title: "Aus einem wird ein Gruppetto",
-    text: "Im März hat Simon keine Lust mehr, alleine auf dem Rennrad zu sitzen – und gründet kurzerhand einen Strava Club. Max ist sofort dabei. Zur ersten Ausfahrt kommen vier Leute, zur zweiten schon neun. Mit Tim, Felix und Leon wird aus der Idee etwas Regelmäßiges, und im Sommer ist das Gruppetto bereits über 100 Leute stark.",
+    text: "Im März hat Simon keine Lust mehr, alleine auf dem Rennrad zu sitzen, und gründet kurzerhand einen Strava Club. Max ist sofort dabei. Zur ersten Ausfahrt kommen vier Leute, zur zweiten schon neun. Mit Tim, Felix und Leon wird aus der Idee etwas Regelmäßiges, und im Sommer ist das Gruppetto bereits über 100 Leute stark.",
   },
   {
     year: "2025",
     title: "Die ersten Events",
-    text: "Im Frühjahr sind wir 300, im Sommer 500 – und wir wagen uns an die ersten eigenen Events. Zu den Weekly Rides kommen plötzlich 70 Leute. Am Ende des Jahres zählt das Gruppetto über 700 Mitglieder. Davon hätten wir am Anfang nicht zu träumen gewagt.",
+    text: "Im Frühjahr sind wir 300, im Sommer 500, und wir wagen uns an die ersten eigenen Events. Zu den Weekly Rides kommen plötzlich 70 Leute. Am Ende des Jahres zählt das Gruppetto über 700 Mitglieder. Davon hätten wir am Anfang nicht zu träumen gewagt.",
   },
   {
     year: "2026",
     title: "Über 1000 und mehrere Gruppen",
-    text: "Im Frühjahr knacken wir die 1000. Damit es für alle sicher und entspannt bleibt, stellen wir uns neu auf: Seitdem fahren mehrere Tempo-Gruppen parallel, und mit den Rookie Rides gibt es einen eigenen Einstieg fürs Gruppenfahren. Das Konzept geht auf – heute sind wir weit über 1000 Mitglieder.",
+    text: "Im Frühjahr knacken wir die 1000. Damit es für alle sicher und entspannt bleibt, stellen wir uns neu auf: Seitdem fahren mehrere Tempo-Gruppen parallel, und mit den Rookie Rides gibt es einen eigenen Einstieg fürs Gruppenfahren. Das Konzept geht auf: Heute sind wir weit über 1000 Mitglieder.",
   },
 ];
 ---
 
-<Layout title="Über uns" description="Gruppetto Tübingen – die lokale Radcommunity aus Tübingen. Wer wir sind, wie wir fahren und wie du dazukommst. Unsere Afterwork Rides sind und bleiben kostenlos." image="/images/og-ueber-uns.jpg" fullBleed>
+<Layout title="Über uns" description="Gruppetto Tübingen ist die lokale Radcommunity aus Tübingen. Wer wir sind, wie wir fahren und wie du dazukommst. Unsere Afterwork Rides sind und bleiben kostenlos." image="/images/og-ueber-uns.jpg" fullBleed>
   <section class="uu-hero">
     <p class="uu-kicker">Über uns · est. 2024</p>
     <h1 class="uu-title"><span>Gruppetto</span><span>Tübingen</span></h1>
     <div class="uu-intro">
       <p class="uu-lead">
-        Wir sind eine lokale Radcommunity aus Tübingen – für alle, die gerne Rad fahren und Lust auf Radsport haben.
+        Wir sind eine lokale Radcommunity aus Tübingen für alle, die gerne Rad fahren und Lust auf Radsport haben.
       </p>
       <div>
         <p>
-          Dabei ist dein Level egal. Uns ist nicht wichtig, wie lange du schon fährst, ob du Rennen fährst oder gerade dein erstes schnelles Rad hast. Wenn du Lust hast, Radsport in einer Gemeinschaft zu erleben, dann komm dazu – wir freuen uns auf dich.
+          Dabei ist dein Level egal. Uns ist nicht wichtig, wie lange du schon fährst, ob du Rennen fährst oder gerade dein erstes schnelles Rad hast. Wenn du Lust hast, Radsport in einer Gemeinschaft zu erleben, dann komm dazu. Wir freuen uns auf dich.
         </p>
         <p>
-          Unser Ziel: Radsport wieder unkompliziert machen, für alle ermöglichen und alle einschließen, die das möchten. Wir fahren in und rund um Tübingen die verschiedensten Strecken, in verschiedenen Tempo-Gruppen. Und keine Sorge: Innerhalb deiner Gruppe wird gewartet – wir lassen niemanden zurück.
+          Unser Ziel: Radsport wieder unkompliziert machen, für alle ermöglichen und alle einschließen, die das möchten. Wir fahren in und rund um Tübingen die verschiedensten Strecken, in verschiedenen Tempo-Gruppen. Und keine Sorge: Innerhalb deiner Gruppe wird gewartet, wir lassen niemanden zurück.
         </p>
       </div>
     </div>
@@ -152,7 +152,7 @@ const timeline = [
 
   <section class="uu-story" aria-labelledby="uu-story-title">
     <h2 id="uu-story-title">Wie alles begann</h2>
-    <p class="uu-story-lead">Wer sind wir eigentlich – und wie wurde aus ein paar Leuten auf dem Rad das Gruppetto?</p>
+    <p class="uu-story-lead">Wer sind wir eigentlich, und wie wurde aus ein paar Leuten auf dem Rad das Gruppetto?</p>
     <div class="uu-timeline">
       {timeline.map((t) => (
         <div class="uu-step">
@@ -167,7 +167,7 @@ const timeline = [
   <section class="uu-cta">
     <h2>Was kommt jetzt?</h2>
     <p>
-      Auch 2027 wollen wir uns weiterentwickeln und haben einiges vor. Wenn du mitfahren möchtest, kannst du jederzeit dazukommen. Und wenn du das Gruppetto mitgestalten willst, freuen wir uns sehr über deinen Input – gerne per Nachricht auf Instagram oder persönlich bei der nächsten Ausfahrt.
+      Auch 2027 wollen wir uns weiterentwickeln und haben einiges vor. Wenn du mitfahren möchtest, kannst du jederzeit dazukommen. Und wenn du das Gruppetto mitgestalten willst, freuen wir uns sehr über deinen Input, gerne per Nachricht auf Instagram oder persönlich bei der nächsten Ausfahrt.
     </p>
     <div class="uu-cta-buttons">
       <a class="btn" href="/rides">Zu den Weekly Rides</a>

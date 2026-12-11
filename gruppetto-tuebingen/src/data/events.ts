@@ -52,7 +52,7 @@ export const events: GruppettoEvent[] = [
     location: "Treffpunkt: Finanzamt Tübingen",
     level: "",
     description:
-      "Schau den Roastbears beim Rösten über die Schulter: Wir sind live dabei, wenn die Bohnen in die Trommel kommen – danach gibt's eine offene Fragerunde zu allem rund um Kaffee, von der Bohne bis in die Tasse.",
+      "Schau den Roastbears beim Rösten über die Schulter: Wir sind live dabei, wenn die Bohnen in die Trommel kommen. Danach gibt's eine offene Fragerunde zu allem rund um Kaffee, von der Bohne bis in die Tasse.",
     image: "/images/events/kaffeeroestung-roastbears.jpg",
   },
   {
@@ -76,7 +76,7 @@ export const events: GruppettoEvent[] = [
     location: "",
     level: "",
     description:
-      "Noch nie einen Triathlon gemacht? Swim, Bike, Run – ohne Zeitmessung, einfach zum Reinschnuppern!",
+      "Noch nie einen Triathlon gemacht? Swim, Bike, Run: ohne Zeitmessung, einfach zum Reinschnuppern!",
     image: "/images/events/no-time-triathlon.jpg",
   },
   {
@@ -88,7 +88,7 @@ export const events: GruppettoEvent[] = [
     location: "",
     level: "",
     description:
-      "Unser bekanntestes Format geht in Runde 2 – wie viele Höhenmeter schaffst du diesmal?",
+      "Unser bekanntestes Format geht in Runde 2. Wie viele Höhenmeter schaffst du diesmal?",
     image: "/images/events/everesting.jpg",
   },
   {

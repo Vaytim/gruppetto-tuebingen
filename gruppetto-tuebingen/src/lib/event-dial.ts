@@ -110,10 +110,10 @@ export function dialHTML(all: PublicEvent[], seats: SeatStatus = {}): string {
 <div class="evd-shade" aria-hidden="true"></div>
 <div class="evd-head">
   <h2 id="evd-title" class="evd-title"><a href="/events">Events</a></h2>
-  <p class="evd-sub"><a href="/events">Alle Events – plus Fotos &amp; Videos →</a></p>
+  <p class="evd-sub"><a href="/events">Alle Events plus Fotos &amp; Videos →</a></p>
 </div>
 <div class="evd-card" aria-hidden="true"><img src="${esc(s.img)}" alt="" /></div>
-<ol class="evd-list" data-start="${start}" data-down="${down}" aria-label="Events – mit Pfeiltasten wechseln">${list}</ol>
+<ol class="evd-list" data-start="${start}" data-down="${down}" aria-label="Events, mit Pfeiltasten wechseln">${list}</ol>
 <div class="evd-info" aria-live="polite">
   ${line("evd-kicker", esc(s.kicker))}
   ${line("evd-date", esc(s.date))}
