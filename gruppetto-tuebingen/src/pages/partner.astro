@@ -1,0 +1,191 @@
+---
+// Partner & Sponsoren – alles über die Liste `partners` unten pflegen.
+// Logo: public/images/partner/<slug>.svg (oder .png / .webp) ablegen – fehlt es, steht der Name als Schriftzug da.
+// Projekte: Titel, Jahr, kurzer Text; optional ein Bild (Querformat) und ein Link (z. B. zum Event oder Shop).
+import Layout from "../layouts/Layout.astro";
+import { existsSync } from "node:fs";
+
+type Project = { title: string; year: string; text: string; image?: string; link?: { href: string; label: string } };
+type Partner = {
+  slug: string;
+  name: string;
+  type: string; // z. B. "Bikefitting", "Getränke", "Sportnahrung", "Sponsor"
+  place: string;
+  url: string;
+  about: string;
+  perk?: string; // was die Partnerschaft für uns bzw. euch bringt – wird hervorgehoben
+  projects?: Project[]; // gemeinsame Projekte/Events, optional
+};
+
+// Projekt-Beispiel: { title: "Christmas Ride", year: "2026", text: "Was wir zusammen gemacht haben.", image: "/images/….jpg", link: { href: "/events", label: "Zum Event" } }
+const partners: Partner[] = [
+  {
+    slug: "bikes-and-bones",
+    name: "Bikes & Bones",
+    type: "Bikefitting",
+    place: "Gomaringen",
+    url: "https://bikes-bones.de",
+    about:
+      "Physio-Bikefitting für Rennrad, Gravel und Zeitfahren, durchgeführt von Physiotherapeuten, sowie Leistungsdiagnostik auf dem Rad. Das Studio liegt bei Tübingen in Gomaringen.",
+    perk: "10 % Rabatt aufs Bikefitting, wenn du es im Gruppetto-Trikot machst.",
+  },
+  {
+    slug: "specialized-stuttgart",
+    name: "Specialized Stuttgart",
+    type: "Bikefitting & Fachhandel",
+    place: "Herrenberg",
+    url: "https://www.specialized-stuttgart.de",
+    about:
+      "Einer der größten Specialized-Stores in Europa. Neben Rädern, Bekleidung und Zubehör gibt es dort eine Werkstatt und ein eigenes Labor für Bikefittings nach Retül.",
+  },
+  {
+    slug: "berg-brauerei",
+    name: "Berg Brauerei",
+    type: "Getränke",
+    place: "Ehingen-Berg",
+    url: "https://www.bergbier.de",
+    about:
+      "Familienbrauerei, die seit 1466 auf der Schwäbischen Alb braut, mit offener Bottich-Gärung und mehreren alkoholfreien Sorten. Über die Berg Brauerei beziehen wir die Getränke für unsere Events.",
+  },
+  {
+    slug: "ultrasports",
+    name: "ultraSPORTS",
+    type: "Sportnahrung",
+    place: "Kusterdingen",
+    url: "https://www.ultrasports.com",
+    about:
+      "Sportnahrung für Ausdauersport aus Kusterdingen. ultraSPORTS unterstützt uns mit Trinkflaschen und Supplements für unsere Ausfahrten und Events.",
+  },
+];
+
+const logoOf = (slug: string) => {
+  for (const ext of ["svg", "png", "webp"]) {
+    const src = `/images/partner/${slug}.${ext}`;
+    if (existsSync(`public${src}`)) return src;
+  }
+  return null;
+};
+const list = partners.map((p) => ({ ...p, logo: logoOf(p.slug) }));
+---
+
+<Layout title="Partner & Sponsoren" description="Mit wem Gruppetto Tübingen zusammenarbeitet: von Bikefitting über Sportnahrung bis zu den Getränken für unsere Events.">
+  <section class="pa-hero">
+    <p class="pa-kicker">Partner & Sponsoren</p>
+    <h1 class="pa-title">Gemeinsam unterwegs</h1>
+    <p class="pa-lead">
+      Vieles könnten wir ohne Unterstützung nicht machen. Hier stellen wir unsere Partner vor und zeigen, was du als Teil des Gruppettos davon hast.
+    </p>
+  </section>
+
+  {list.length === 0 && (
+    <section class="pa-empty">
+      <p>Die ersten Kooperationen stellen wir hier bald vor.</p>
+    </section>
+  )}
+
+  {list.length > 0 && <section class="pa-logos" aria-label="Unsere Partner auf einen Blick">
+    <ul>
+      {list.map((p) => (
+        <li>
+          <a href={p.url} target="_blank" rel="noopener" aria-label={`Website von ${p.name}`}>
+            {p.logo ? <img src={p.logo} alt={p.name} loading="lazy" /> : <span class="pa-wordmark">{p.name}</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>}
+
+  <section class="pa-list" aria-label="Partner und Projekte">
+    {list.map((p) => (
+      <article class="pa-partner" id={p.slug}>
+        <header class="pa-partner-head">
+          <a class="pa-partner-logo" href={p.url} target="_blank" rel="noopener" aria-label={`Website von ${p.name}`}>
+            {p.logo ? <img src={p.logo} alt="" loading="lazy" /> : <span class="pa-wordmark">{p.name}</span>}
+          </a>
+          <div>
+            <p class="pa-type">{p.type} · {p.place}</p>
+            <h2>{p.name}</h2>
+            <p class="pa-about">{p.about}</p>
+            {p.perk && <p class="pa-perk">{p.perk}</p>}
+            {p.url && <a class="pa-site" href={p.url} target="_blank" rel="noopener">Website ↗</a>}
+          </div>
+        </header>
+        {p.projects?.length ? <ul class="pa-projects">
+          {p.projects.map((pr) => (
+            <li class="pa-project">
+              {pr.image && <div class="pa-project-img"><img src={pr.image} alt="" loading="lazy" /></div>}
+              <div class="pa-project-body">
+                <span class="pa-year">{pr.year}</span>
+                <h3>{pr.title}</h3>
+                <p>{pr.text}</p>
+                {pr.link && <a class="pa-project-link" href={pr.link.href}>{pr.link.label} →</a>}
+              </div>
+            </li>
+          ))}
+        </ul> : null}
+      </article>
+    ))}
+  </section>
+
+  <section class="pa-cta">
+    <h2>Partner werden</h2>
+    <p>
+      Wir sind über 1000 Leute, fahren regelmäßig zusammen und organisieren eigene Events in und um Tübingen. Wenn du mit uns etwas auf die Beine stellen willst, melde dich. Wir freuen uns auf deine Idee.
+    </p>
+    <a class="btn" href="#kontakt">Schreib uns</a>
+  </section>
+</Layout>
+
+<style>
+  .pa-hero { padding: calc(var(--gutter) * 2 + 8rem) var(--gutter) 2.5rem; max-width: 1100px; }
+  .pa-kicker { margin: 0 0 1rem; font-weight: 600; color: var(--color-highlight); letter-spacing: 0.02em; }
+  .pa-title { margin: 0 0 1.5rem; font-size: clamp(2.8rem, 6vw, 6.5rem); line-height: 1; }
+  .pa-lead { margin: 0; max-width: 46rem; color: var(--color-text-muted); font-size: clamp(1.1rem, 1.5vw, 1.3rem); line-height: 1.6; }
+
+  /* Logo-Leiste */
+  .pa-logos { padding: 1rem var(--gutter) 3rem; }
+  .pa-logos ul { list-style: none; margin: 0; padding: 2rem 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2rem 4rem; border-block: 1px solid var(--color-line); }
+  .pa-logos a { display: block; color: var(--color-text); text-decoration: none; opacity: 0.7; transition: opacity 0.3s ease; }
+  .pa-logos a:hover, .pa-logos a:focus-visible { opacity: 1; }
+  .pa-logos img { display: block; height: 2.6rem; width: auto; max-width: 11rem; object-fit: contain; filter: grayscale(1); transition: filter 0.3s ease; }
+  .pa-logos a:hover img { filter: none; }
+  .pa-wordmark { font-family: var(--font-title); font-weight: 500; font-size: clamp(1.4rem, 2.2vw, 1.9rem); letter-spacing: -0.02em; line-height: 1; }
+
+  /* Partner mit Projekten */
+  .pa-list { padding: 1rem var(--gutter) 2rem; display: grid; gap: 3.5rem; }
+  .pa-partner { scroll-margin-top: 6rem; }
+  .pa-partner-head { display: grid; grid-template-columns: minmax(8rem, 14rem) 1fr; gap: 1.5rem 3rem; align-items: start; margin-bottom: 2rem; }
+  .pa-partner-logo { color: var(--color-text); text-decoration: none; display: grid; place-items: center; aspect-ratio: 3 / 2; background: var(--color-bg-alt); padding: 1.2rem; }
+  .pa-partner-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .pa-type { margin: 0 0 0.4rem; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-highlight); }
+  .pa-partner h2 { margin: 0 0 0.7rem; font-size: clamp(1.8rem, 3.2vw, 2.8rem); line-height: 1.1; }
+  .pa-about { margin: 0 0 0.8rem; max-width: 44rem; color: var(--color-text-muted); font-size: 1.1rem; line-height: 1.6; }
+  .pa-perk { margin: 0 0 1rem; width: fit-content; padding: 0.55rem 0.9rem; border-left: 3px solid var(--color-highlight); background: var(--color-bg-alt); font-weight: 600; }
+  .pa-site { color: var(--color-text); font-weight: 600; text-underline-offset: 4px; }
+
+  .pa-projects { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 18px; }
+  .pa-project { background: var(--color-bg-alt); display: flex; flex-direction: column; }
+  .pa-project-img { aspect-ratio: 16 / 10; overflow: hidden; }
+  .pa-project-img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .pa-project:hover .pa-project-img img { transform: scale(1.04); }
+  .pa-project-body { padding: 1.4rem 1.4rem 1.6rem; }
+  .pa-year { display: block; margin-bottom: 0.5rem; font-family: var(--font-title); font-weight: 500; font-size: 1.6rem; line-height: 1; }
+  .pa-project h3 { margin: 0 0 0.5rem; font-family: var(--font-body); font-weight: 600; font-size: 1.15rem; line-height: 1.3; }
+  .pa-project p { margin: 0; color: var(--color-text-muted); line-height: 1.6; }
+  .pa-project-link { display: inline-block; margin-top: 0.9rem; color: var(--color-text); font-weight: 600; text-underline-offset: 4px; }
+
+  .pa-empty { padding: 1rem var(--gutter) 1rem; }
+  .pa-empty p { margin: 0; padding: 2rem 0; border-block: 1px solid var(--color-line); color: var(--color-text-muted); font-size: 1.1rem; }
+
+  .pa-cta { padding: 4rem var(--gutter) 6rem; }
+  .pa-cta h2 { margin: 0 0 1rem; font-size: clamp(1.8rem, 3.2vw, 2.8rem); }
+  .pa-cta > p { margin: 0 0 1.8rem; max-width: 46rem; color: var(--color-text-muted); font-size: 1.1rem; line-height: 1.6; }
+
+  @media (prefers-reduced-motion: reduce) { .pa-project-img img { transition: none; } .pa-project:hover .pa-project-img img { transform: none; } }
+  @media (max-width: 760px) {
+    .pa-hero { padding-top: calc(var(--gutter) + 7rem); }
+    .pa-partner-head { grid-template-columns: 1fr; }
+    .pa-partner-logo { max-width: 14rem; }
+    .pa-logos ul { gap: 1.5rem 2.5rem; }
+  }
+</style>

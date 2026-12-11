@@ -4,7 +4,7 @@
 // Beim Scrollen rastet die Box ein: runter geht es erst nach dem letzten kommenden Event weiter,
 // hoch erst nach dem ältesten vergangenen.
 import type Lenis from "lenis";
-import { esc, eventAnchor, splitEvents, type PublicEvent } from "./public-events.ts";
+import { esc, eventAnchor, hasDate, splitEvents, type PublicEvent } from "./public-events.ts";
 
 const FALLBACK_IMG = "/images/gruppe-ausfahrt.jpg";
 
@@ -24,21 +24,22 @@ interface DialItem {
   reg: boolean;
 }
 
-const weekday = (iso: string) =>
+export const weekday = (iso: string) =>
   new Intl.DateTimeFormat("de-DE", { weekday: "long", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
-const bigDate = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
+// Großes Datum unten links: Tag.Monat. – oder „tbd.“, wenn der Termin noch nicht feststeht
+export const bigDate = (e: PublicEvent) => (hasDate(e) ? `${e.dateISO.slice(8, 10)}.${e.dateISO.slice(5, 7)}.` : "tbd.");
 
 /** Reihenfolge: vergangene (älteste oben) → kommende (aufsteigend) → „Mehr folgt“ */
 function dialItems(all: PublicEvent[]) {
   const { upcoming, past } = splitEvents(all, 8);
-  const meta = (e: PublicEvent) => [weekday(e.dateISO), e.time, e.location].filter(Boolean).join(" · ");
+  const meta = (e: PublicEvent) => [hasDate(e) ? weekday(e.dateISO) : "", e.time, e.location].filter(Boolean).join(" · ");
   const video = (e: PublicEvent) => (e.reelVideo && e.reelVideo.startsWith("/api/event-video?") ? e.reelVideo : "");
   const items: DialItem[] = [
     ...past.slice().reverse().map((e): DialItem => ({
       id: e.id,
       title: e.title,
       kicker: `Vergangenes Event · ${e.dateISO.slice(0, 4)}`,
-      date: bigDate(e.dateISO),
+      date: bigDate(e),
       meta: meta(e),
       href: `/events#${eventAnchor(e.id)}`,
       cta: e.hasMedia ? "Fotos & Videos" : "Zum Event",
@@ -51,7 +52,7 @@ function dialItems(all: PublicEvent[]) {
       id: e.id,
       title: e.title,
       kicker: i === 0 ? "Nächstes Event" : "Kommendes Event",
-      date: bigDate(e.dateISO),
+      date: bigDate(e),
       meta: meta(e),
       href: `/events#${eventAnchor(e.id)}`,
       cta: e.registration ? "Zur Anmeldung" : "Zum Event",
@@ -63,8 +64,8 @@ function dialItems(all: PublicEvent[]) {
     {
       id: "",
       title: "Mehr folgt",
-      kicker: "Bald",
-      date: "Bald",
+      kicker: "In Planung",
+      date: "tbd.",
       meta: "Neue Events kündigen wir zuerst im Strava Club an.",
       href: "/events",
       cta: "Alle Events",
@@ -81,7 +82,7 @@ function dialItems(all: PublicEvent[]) {
 }
 
 /** Zeile mit Teilnehmerzahl (leer, wenn es nichts anzuzeigen gibt) */
-function seatsHTML(kind: string, reg: boolean, s?: SeatStatus[string]): string {
+export function seatsHTML(kind: string, reg: boolean, s?: SeatStatus[string]): string {
   if (kind === "upcoming" && !reg) return `<span class="evd-seats-free">Kostenlos · ohne Anmeldung</span>`;
   if (!reg || !s) return "";
   if (kind === "past") return `<strong>${s.taken}</strong> Teilnehmer:innen`;
@@ -109,10 +110,10 @@ export function dialHTML(all: PublicEvent[], seats: SeatStatus = {}): string {
 <div class="evd-shade" aria-hidden="true"></div>
 <div class="evd-head">
   <h2 id="evd-title" class="evd-title"><a href="/events">Events</a></h2>
-  <p class="evd-sub"><a href="/events">Alle Events – plus Fotos &amp; Videos →</a></p>
+  <p class="evd-sub"><a href="/events">Alle Events plus Fotos &amp; Videos →</a></p>
 </div>
 <div class="evd-card" aria-hidden="true"><img src="${esc(s.img)}" alt="" /></div>
-<ol class="evd-list" data-start="${start}" data-down="${down}" aria-label="Events – mit Pfeiltasten wechseln">${list}</ol>
+<ol class="evd-list" data-start="${start}" data-down="${down}" aria-label="Events, mit Pfeiltasten wechseln">${list}</ol>
 <div class="evd-info" aria-live="polite">
   ${line("evd-kicker", esc(s.kicker))}
   ${line("evd-date", esc(s.date))}
@@ -121,6 +122,8 @@ export function dialHTML(all: PublicEvent[], seats: SeatStatus = {}): string {
   ${line("evd-seats", seatsHTML(s.kind, s.reg, seats[s.id]))}
   <span class="evd-l evd-cta-wrap"><a class="btn evd-cta" href="${esc(s.href)}">${esc(s.cta)} →</a></span>
 </div>
+<button type="button" class="evd-back" aria-label="Zurück zur Startseite">← Zurück</button>
+<span class="evd-hint" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span>
 <div class="evd-nav">
   <button type="button" data-step="-1" aria-label="Vorheriges Event">↑</button>
   <button type="button" data-step="1" aria-label="Nächstes Event">↓</button>
@@ -247,6 +250,71 @@ export function initDial(
     if (!raf) raf = requestAnimationFrame(tick);
   };
 
+  // ---------- Handy: Tippen öffnet die Box groß, dort wird gewischt; „Zurück“ schließt ----------
+  // Auf dem Handy wird beim Scrollen nicht eingerastet – die Seite scrollt ganz normal an der Box vorbei.
+  const mobileMQ = matchMedia("(max-width: 760px)");
+  const isMobile = () => mobileMQ.matches;
+  let open = false;
+  const openBox = () => {
+    if (open) return;
+    const r = box.getBoundingClientRect();
+    open = true;
+    scroll.hold(true);
+    scroll.lenis?.stop();
+    document.documentElement.classList.add("evd-lock");
+    box.classList.add("is-open");
+    history.pushState({ evdOpen: true }, "");
+    // Box wächst aus ihrer bisherigen Position auf den ganzen Bildschirm
+    if (!reduce) {
+      const W = innerWidth, H = innerHeight;
+      const from = `inset(${Math.max(0, r.top)}px ${Math.max(0, W - r.right)}px ${Math.max(0, H - r.bottom)}px ${Math.max(0, r.left)}px round 10px)`;
+      box.animate({ clipPath: [from, "inset(0px 0px 0px 0px round 0px)"] }, { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+    }
+    requestAnimationFrame(render);
+    box.querySelector<HTMLButtonElement>(".evd-back")?.focus({ preventScroll: true });
+  };
+  const closeBox = () => {
+    if (!open) return;
+    open = false;
+    touch = null;
+    box.classList.remove("is-open");
+    document.documentElement.classList.remove("evd-lock");
+    scroll.hold(false);
+    scroll.lenis?.start();
+    requestAnimationFrame(render);
+  };
+  const onPop = () => closeBox();
+  addEventListener("popstate", onPop);
+  box.querySelector<HTMLButtonElement>(".evd-back")!.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (history.state?.evdOpen) history.back();
+    else closeBox();
+  });
+  // Geschlossen: ein Tipp irgendwo auf die Box öffnet sie (Links oben bleiben Links)
+  box.addEventListener(
+    "click",
+    (e) => {
+      if (!isMobile() || open) return;
+      const t = e.target as HTMLElement;
+      if (t.closest(".evd-head a, .evd-back")) return;
+      e.preventDefault();
+      e.stopPropagation();
+      openBox();
+    },
+    { capture: true },
+  );
+  // Offen: Tipp auf einen Event-Titel bzw. den Button führt zur Events-Seite – vorher den
+  // Verlaufseintrag der offenen Box ersetzen, damit „Zurück“ dort wieder hier landet.
+  const leave = (href: string) => {
+    if (history.state?.evdOpen) history.replaceState(null, "");
+    location.href = href;
+  };
+  info.cta.addEventListener("click", (e) => {
+    if (!open) return;
+    e.preventDefault();
+    leave(info.cta.href);
+  });
+
   // ---------- Einrasten beim Scrollen ----------
   const lenis = scroll.lenis;
   let locked = false;
@@ -270,6 +338,7 @@ export function initDial(
   };
   const onScroll = () => {
     const y = scrollY;
+    if (isMobile()) return void (prevY = y);
     if (!locked && performance.now() - lastInput < 700) {
       const L = lockY();
       if (prevY < L && y >= L && Math.round(target) < down) lock(L);
@@ -285,6 +354,16 @@ export function initDial(
   const onWheel = (e: WheelEvent) => {
     const now = performance.now();
     lastInput = now;
+    if (open) {
+      // Offene Box (Handy-Ansicht): Mausrad/Trackpad dreht das Rad, die Seite bleibt stehen
+      e.preventDefault();
+      const dy = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+      go(target + dy / (geo().step * 2.2), false);
+      clearTimeout(snapTimer);
+      snapTimer = setTimeout(() => go(target), 140);
+      return;
+    }
+    if (isMobile()) return;
     if (!locked) return;
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return e.preventDefault();
     e.preventDefault();
@@ -303,14 +382,29 @@ export function initDial(
   addEventListener("wheel", onWheel, { passive: false, capture: true });
 
   // Finger: im eingerasteten Zustand dreht hoch/runter wischen das Rad
+  let moved = false; // Handy: letzter Touch war ein Wisch, kein Tipp
   let touch: { y: number; t: number; startedAtEnd: number } | null = null;
   const onTouchStart = (e: TouchEvent) => {
     lastInput = performance.now();
+    if (isMobile()) {
+      moved = false;
+      if (open && !(e.target as HTMLElement).closest(".evd-back, .evd-nav, .evd-cta, .evd-head a"))
+        touch = { y: e.touches[0].clientY, t: target, startedAtEnd: 0 };
+      return;
+    }
     if (!locked) return;
     touch = { y: e.touches[0].clientY, t: target, startedAtEnd: target >= down ? 1 : target <= 0 ? -1 : 0 };
   };
   const onTouchMove = (e: TouchEvent) => {
     lastInput = performance.now();
+    if (isMobile()) {
+      if (!open) return;
+      e.preventDefault(); // offen: die Seite dahinter bleibt stehen
+      if (!touch) return;
+      const dy = touch.y - e.touches[0].clientY;
+      if (Math.abs(dy) > 6) moved = true;
+      return go(touch.t + dy / (geo().step * 1.1), false);
+    }
     if (!locked || !touch) return;
     e.preventDefault();
     const dy = touch.y - e.touches[0].clientY; // nach oben wischen = weiter
@@ -319,6 +413,11 @@ export function initDial(
     go(touch.t + dy / (geo().step * 1.3), false, Math.max(down, Math.round(touch.t)));
   };
   const onTouchEnd = () => {
+    if (isMobile()) {
+      if (touch && open) go(target);
+      touch = null;
+      return;
+    }
     if (touch && locked) go(target, true, Math.max(down, Math.round(target)));
     touch = null;
   };
@@ -342,6 +441,7 @@ export function initDial(
   // Ziehen auf der Titel-Spalte (Maus: hoch/runter, Finger: seitlich); kurzer Klick = wählen bzw. öffnen
   let drag: { x: number; y: number; t: number; touch: boolean; moved: boolean } | null = null;
   list.addEventListener("pointerdown", (e) => {
+    if (isMobile() && e.pointerType !== "mouse") return void (drag = null); // Handy: Touch-Handler oben
     drag = { x: e.clientX, y: e.clientY, t: target, touch: e.pointerType !== "mouse", moved: false };
     if (!drag.touch) list.setPointerCapture(e.pointerId);
   });
@@ -352,6 +452,13 @@ export function initDial(
     if (drag.moved) go(drag.t - d / (drag.touch ? geo().step * 1.4 : geo().step), false);
   });
   list.addEventListener("pointerup", (e) => {
+    if (isMobile() && e.pointerType !== "mouse") {
+      // Offen: Tipp auf einen Titel öffnet genau dieses Event auf der Events-Seite
+      if (!open || moved) return;
+      const li = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)?.closest<HTMLLIElement>(".evd-list li");
+      if (li) leave(li.dataset.href!);
+      return;
+    }
     if (!drag) return;
     const wasDrag = drag.moved;
     drag = null;
@@ -383,6 +490,8 @@ export function initDial(
   return {
     stop: () => {
       if (locked) unlock();
+      closeBox();
+      removeEventListener("popstate", onPop);
       io.disconnect();
       ro.disconnect();
       cancelAnimationFrame(raf);

@@ -274,17 +274,21 @@ function card(r: AdminRow, status: "heute" | "kommend" | "vergangen") {
 function editorForm(e?: AdminRow) {
   const isCode = e?.source === "code";
   const timeValue = e ? (isCode ? e.time : e.time) : "";
+  // Event aus der Verwaltung ohne festes Datum („tbd“)?
+  const isTbd = !!e && !isCode && !/^\d{4}-\d{2}-\d{2}$/.test(e.dateISO ?? "");
   return `<details class="ev-editor" id="editor" ${e ? "open" : ""}>
 <summary>${e ? `Event bearbeiten: ${h(e.title)}` : "Neues Event anlegen"}</summary>
 <form class="ev-form" method="post" action="?tab=events&action=event-save" enctype="multipart/form-data" id="ev-form">
   ${e ? `<input type="hidden" name="id" value="${h(e.id)}"><input type="hidden" name="source" value="${e.source}">` : ""}
   <input type="hidden" name="newVideoId" id="ev-new-video">
   <label class="full">Titel *<input name="title" required maxlength="120" value="${h(e?.title ?? "")}"></label>
-  <label>Datum *<input type="date" name="date" required value="${h(e?.dateISO ?? "")}"></label>
   ${
     isCode
-      ? `<label>Uhrzeit <span class="muted">(Text, z. B. „18:15 Uhr“ oder „11:00–18:00 Uhr“)</span><input name="timeText" maxlength="40" value="${h(timeValue)}"></label>`
-      : `<label>Uhrzeit<input type="time" name="time" value="${h(timeValue)}"></label>`
+      ? `<label>Datum *<input type="date" name="date" required value="${h(e?.dateISO ?? "")}"></label>
+  <label>Uhrzeit <span class="muted">(Text, z. B. „18:15 Uhr“ oder „11:00–18:00 Uhr“)</span><input name="timeText" maxlength="40" value="${h(timeValue)}"></label>`
+      : `<label>Datum ${isTbd ? "" : "*"}<input type="date" name="date" id="ev-date" ${isTbd ? "" : "required"} value="${h(e?.dateISO ?? "")}"></label>
+  <label>Uhrzeit<input type="time" name="time" id="ev-time" value="${h(isTbd ? "" : timeValue)}"></label>
+  <label class="chk full"><input type="checkbox" name="dateTbd" id="ev-date-tbd" ${isTbd ? "checked" : ""}> Termin steht noch nicht fest. Event schon anzeigen, Datum als „tbd“</label>`
   }
   <label class="full">Treffpunkt <span class="muted">(optional)</span><input name="location" maxlength="120" value="${h(e?.location ?? "")}" placeholder="z. B. Finanzamt Tübingen"></label>
   <label class="full">Beschreibung<textarea name="description" maxlength="2000">${h(e?.description ?? "")}</textarea></label>
@@ -306,12 +310,12 @@ function editorForm(e?: AdminRow) {
 
   <fieldset>
     <legend>Bild &amp; Reel-Video</legend>
-    <label>Bild <span class="muted">(JPG/PNG/WebP – wird automatisch verkleinert)</span>
+    <label>Bild <span class="muted">(JPG/PNG/WebP, wird automatisch verkleinert)</span>
       <input type="file" name="image" accept="image/jpeg,image/png,image/webp" id="ev-image">
       ${e?.image ? `<img class="ev-preview" src="${h(e.image)}" alt="Aktuelles Bild" id="ev-preview">` : '<img class="ev-preview" id="ev-preview" alt="" hidden>'}
       ${e?.imageId ? '<span class="check"><input type="checkbox" name="removeImage" value="1"> Bild entfernen</span>' : ""}
     </label>
-    <label>Reel-Video <span class="muted">(MP4/MOV, max. 150 MB – wird beim Auswählen automatisch auf 720p und max. 20 Sekunden ohne Ton verkleinert; spielt auf der Website stumm ab)</span>
+    <label>Reel-Video <span class="muted">(MP4/MOV, max. 150 MB, wird beim Auswählen automatisch auf 720p und max. 20 Sekunden ohne Ton verkleinert; spielt auf der Website stumm ab)</span>
       <input type="file" accept="video/mp4,video/quicktime,video/webm" id="ev-video">
       ${e?.reelVideoId ? `<video class="ev-preview" src="${h(videoUrl(e.reelVideoId))}" muted loop playsinline controls preload="metadata"></video>
         <span class="check"><input type="checkbox" name="removeVideo" value="1"> Video entfernen</span>` : ""}
@@ -343,9 +347,9 @@ function registrationFieldset(e?: AdminRow) {
     <label>Preis pro Person (€) *<input type="number" name="regPrice" min="0.5" max="1000" step="0.01" inputmode="decimal" value="${reg ? h(String(reg.price)) : ""}" placeholder="z. B. 15"></label>
     <label>Max. Teilnehmer *<input type="number" name="regCapacity" min="${Math.max(1, b.active + b.pending)}" max="5000" step="1" inputmode="numeric" value="${reg ? h(String(reg.capacity)) : ""}" placeholder="z. B. 20"></label>
     <label>Anmeldeschluss <span class="muted">(leer = Event-Tag, 0:00 Uhr)</span><input type="datetime-local" name="regClosesAt" value="${h(closes)}"></label>
-    <label>Erste Startnummer <span class="muted">(Standard 1${b.hasAny ? " – nach der ersten Anmeldung nicht mehr änderbar" : ""})</span><input type="number" name="regFirst" min="1" step="1" value="${reg?.firstStartNumber ? h(String(reg.firstStartNumber)) : ""}" placeholder="1" ${b.hasAny ? "readonly" : ""}></label>
+    <label>Erste Startnummer <span class="muted">(Standard 1${b.hasAny ? ", nach der ersten Anmeldung nicht mehr änderbar" : ""})</span><input type="number" name="regFirst" min="1" step="1" value="${reg?.firstStartNumber ? h(String(reg.firstStartNumber)) : ""}" placeholder="1" ${b.hasAny ? "readonly" : ""}></label>
     <label class="check full"><input type="checkbox" name="regPaused" value="1" ${reg?.paused ? "checked" : ""}> Anmeldung pausieren <span class="muted">(keine neuen Anmeldungen, bestehende bleiben gültig)</span></label>
-    <p class="full muted" style="margin:0">Preisänderungen gelten für neue Anmeldungen – wer schon bezahlt hat, behält seinen Betrag. Die Teilnehmerzahl kann nicht unter die Zahl der bereits belegten Plätze gesenkt werden.${b.hasAny ? " Weil es schon Anmeldungen gibt, lässt sich die Anmeldung nur noch pausieren, nicht mehr ganz entfernen." : ""}</p>
+    <p class="full muted" style="margin:0">Preisänderungen gelten für neue Anmeldungen. Wer schon bezahlt hat, behält seinen Betrag. Die Teilnehmerzahl kann nicht unter die Zahl der bereits belegten Plätze gesenkt werden.${b.hasAny ? " Weil es schon Anmeldungen gibt, lässt sich die Anmeldung nur noch pausieren, nicht mehr ganz entfernen." : ""}</p>
   </fieldset>`;
 }
 
@@ -359,6 +363,18 @@ const SCRIPT = `<script>
       if (i.name === "regPrice" || i.name === "regCapacity") i.required = regOn.checked;
     });
     regOn.addEventListener("change", sync); sync();
+  }
+  // „Termin steht noch nicht fest“: Datum/Uhrzeit sperren, wenn angehakt
+  const tbd = document.getElementById("ev-date-tbd");
+  if (tbd) {
+    const date = document.getElementById("ev-date");
+    const time = document.getElementById("ev-time");
+    const sync = () => {
+      for (const el of [date, time]) { if (!el) continue; el.disabled = tbd.checked; }
+      if (date) { date.required = !tbd.checked; if (tbd.checked) date.value = ""; }
+      if (time && tbd.checked) time.value = "";
+    };
+    tbd.addEventListener("change", sync); sync();
   }
   const form = document.getElementById("ev-form");
   const img = document.getElementById("ev-image");
@@ -444,7 +460,7 @@ const SCRIPT = `<script>
         status.textContent = "Video wird unverändert hochgeladen (" + MB(file.size) + ").";
       }
     } catch (e) {
-      status.textContent = "Optimierung nicht möglich – Video wird unverändert hochgeladen (" + MB(file.size) + ").";
+      status.textContent = "Optimierung nicht möglich, Video wird unverändert hochgeladen (" + MB(file.size) + ").";
     }
     compressing = false; btn.disabled = false; bar.classList.remove("on");
   });
@@ -478,7 +494,7 @@ const SCRIPT = `<script>
       }
       await post("video-done&id=" + init.id, "", "text/plain");
       bar.firstElementChild.style.width = "100%";
-      status.textContent = "Video hochgeladen – speichere …";
+      status.textContent = "Video hochgeladen, speichere …";
       document.getElementById("ev-new-video").value = init.id;
       form.dataset.videoDone = "1";
       form.submit();
@@ -522,9 +538,11 @@ export async function eventsAdminBody(store: LedgerStore, opts: { editId?: strin
   const today = todayISO();
   const editing = opts.editId ? rows.find((r) => r.id === opts.editId) : undefined;
 
+  const hasD = (r: AdminRow) => /^\d{4}-\d{2}-\d{2}$/.test(r.dateISO);
+  const key = (r: AdminRow) => (hasD(r) ? `${r.dateISO} ${r.time}` : `9999-99-99 ${r.title}`); // tbd ans Ende
   const heute = rows.filter((r) => r.dateISO === today);
-  const kommend = rows.filter((r) => r.dateISO > today).sort((a, b) => (a.dateISO + a.time).localeCompare(b.dateISO + b.time));
-  const vergangen = rows.filter((r) => r.dateISO < today).sort((a, b) => (b.dateISO + b.time).localeCompare(a.dateISO + a.time));
+  const kommend = rows.filter((r) => !hasD(r) || r.dateISO > today).sort((a, b) => key(a).localeCompare(key(b)));
+  const vergangen = rows.filter((r) => hasD(r) && r.dateISO < today).sort((a, b) => key(b).localeCompare(key(a)));
   const withReel = rows.filter((r) => r.reelUrl || r.reelVideoId).length;
   const upcomingBooked = [...heute, ...kommend].reduce((n, r) => n + (r.registration ? r.booking.active : 0), 0);
 
@@ -608,7 +626,7 @@ function readRegistration(
   const str = (k: string) => String(form.get(k) ?? "").trim();
   if (!form.get("regEnabled")) {
     if (booking.hasAny && current)
-      return { error: "Für dieses Event gibt es schon Anmeldungen – die Anmeldung kann nicht entfernt, nur pausiert werden." };
+      return { error: "Für dieses Event gibt es schon Anmeldungen. Die Anmeldung kann nicht entfernt, nur pausiert werden." };
     return { reg: undefined };
   }
   const price = Number(str("regPrice").replace(",", "."));
@@ -629,7 +647,7 @@ function readRegistration(
   if (err) return { error: err };
   const taken = booking.active + booking.pending;
   if (reg.capacity < taken)
-    return { error: `Es sind schon ${taken} Plätze belegt – die maximale Teilnehmerzahl muss mindestens ${taken} sein.` };
+    return { error: `Es sind schon ${taken} Plätze belegt. Die maximale Teilnehmerzahl muss mindestens ${taken} sein.` };
   return { reg };
 }
 
@@ -691,10 +709,11 @@ export async function handleEventSave(store: LedgerStore, form: FormData): Promi
     return { flash: `„${title}“ gespeichert.` };
   }
 
-  // ---- Event aus der Verwaltung
-  const dateISO = str("date", 10);
-  const time = str("time", 5);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateISO)) return { error: "Bitte ein gültiges Datum angeben.", ...back };
+  // ---- Event aus der Verwaltung (Datum darf „tbd“ sein = noch offen)
+  const dateTbd = form.get("dateTbd") != null;
+  const dateISO = dateTbd ? "" : str("date", 10);
+  const time = dateTbd ? "" : str("time", 5);
+  if (!dateTbd && !/^\d{4}-\d{2}-\d{2}$/.test(dateISO)) return { error: "Bitte ein gültiges Datum angeben oder „Termin steht noch nicht fest“ ankreuzen.", ...back };
   if (time && !/^\d{2}:\d{2}$/.test(time)) return { error: "Bitte eine gültige Uhrzeit angeben.", ...back };
 
   const stored = await readStoredEvents(store);
@@ -707,7 +726,7 @@ export async function handleEventSave(store: LedgerStore, form: FormData): Promi
 
   let newId = existing?.id;
   if (!newId) {
-    const base = `${dateISO}-${slug(title) || "event"}`;
+    const base = `${dateISO || "tbd"}-${slug(title) || "event"}`;
     const taken = new Set([...codeEvents.map((e) => e.id), ...stored.map((e) => e.id)]);
     newId = base;
     for (let n = 2; taken.has(newId); n++) newId = `${base}-${n}`;
@@ -736,7 +755,7 @@ export async function handleEventSave(store: LedgerStore, form: FormData): Promi
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,
   });
-  return { flash: existing ? `„${title}“ gespeichert.` : `„${title}“ angelegt – ist jetzt auf der Website.` };
+  return { flash: existing ? `„${title}“ gespeichert.` : `„${title}“ angelegt und jetzt auf der Website.` };
 }
 
 export async function handleEventDelete(store: LedgerStore, form: FormData): Promise<Result> {
@@ -755,7 +774,7 @@ export async function handleEventReset(store: LedgerStore, form: FormData): Prom
   const id = String(form.get("id") ?? "");
   const ov = (await readOverrides(store))[id];
   if (ov?.registration !== undefined && (await bookingOf(store, id)).hasAny)
-    return { error: "Die Anmelde-Einstellungen wurden geändert und es gibt schon Anmeldungen – bitte die Werte einzeln im Formular anpassen statt alles zurückzusetzen." };
+    return { error: "Die Anmelde-Einstellungen wurden geändert und es gibt schon Anmeldungen. Bitte die Werte einzeln im Formular anpassen statt alles zurückzusetzen." };
   const old = await updateJSON<Record<string, EventOverride>, EventOverride | undefined>(
     store,
     "event-overrides",
@@ -799,14 +818,14 @@ export async function handleVideoAction(req: Request, action: string, url: URL):
       if (!Number.isInteger(n) || n < 0 || n >= meta.chunks) return json({ error: "Ungültiges Stück." }, 400);
       const data = await req.arrayBuffer();
       const expected = n === meta.chunks - 1 ? meta.size - n * meta.chunkSize : meta.chunkSize;
-      if (data.byteLength !== expected) return json({ error: "Stück unvollständig – bitte erneut versuchen." }, 400);
+      if (data.byteLength !== expected) return json({ error: "Stück unvollständig. Bitte erneut versuchen." }, 400);
       await vs.putChunk(id, n, data);
       return json({ ok: true });
     }
 
     if (action === "video-done") {
       for (let n = 0; n < meta.chunks; n++) {
-        if (!(await vs.hasChunk(id, n))) return json({ error: `Teil ${n + 1} fehlt – bitte erneut hochladen.` }, 400);
+        if (!(await vs.hasChunk(id, n))) return json({ error: `Teil ${n + 1} fehlt. Bitte erneut hochladen.` }, 400);
       }
       await vs.putMeta({ ...meta, complete: true });
       return json({ ok: true });

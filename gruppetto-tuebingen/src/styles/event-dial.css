@@ -123,3 +123,32 @@
   .evd-seats > * { margin-top: 0.5rem; }
   .evd-cta-wrap { margin-top: 0.9rem; }
 }
+
+/* ---------- Handy: Box per Tipp groß öffnen ---------- */
+.evd-back, .evd-hint { display: none; }
+@media (max-width: 760px) {
+  .evd:not(.is-open) { cursor: pointer; }
+  .evd:not(.is-open) .evd-list { pointer-events: none; touch-action: auto; }
+  /* dezentes Symbol oben rechts: die Box lässt sich öffnen */
+  .evd-hint {
+    display: grid; place-items: center; position: absolute; z-index: 3; top: 1rem; right: 1rem;
+    width: 2rem; height: 2rem; border-radius: 50%;
+    border: 1px solid rgba(242, 242, 242, 0.35); color: rgba(242, 242, 242, 0.75);
+  }
+  .evd.is-open {
+    position: fixed; inset: 0; z-index: 1000; height: 100%; height: 100dvh; border-radius: 0;
+    overscroll-behavior: contain; touch-action: none;
+  }
+  .evd.is-open .evd-hint { display: none; }
+  .evd.is-open .evd-back {
+    display: block; position: absolute; z-index: 4; top: calc(env(safe-area-inset-top, 0px) + 1rem); right: 1rem;
+    padding: 0.55rem 1rem; border-radius: 99px; border: 1px solid rgba(242, 242, 242, 0.6);
+    background: rgba(13, 30, 64, 0.55); color: var(--light-100); font: inherit; font-weight: 600; font-size: 0.95rem; cursor: pointer;
+  }
+  .evd.is-open .evd-head { top: calc(env(safe-area-inset-top, 0px) + 1rem); max-width: 55%; }
+  .evd.is-open .evd-head .evd-sub { display: none; }
+  .evd.is-open .evd-list { inset: 18% 0 44% 12%; }
+  .evd.is-open .evd-info { bottom: calc(env(safe-area-inset-bottom, 0px) + 1.4rem); }
+  .evd.is-open .evd-nav { bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem); }
+}
+html.evd-lock, html.evd-lock body { overflow: hidden; }

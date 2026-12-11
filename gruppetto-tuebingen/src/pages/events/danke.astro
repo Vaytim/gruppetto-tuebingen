@@ -58,7 +58,7 @@ const titles = Object.fromEntries(events.map((e) => [e.id, `${e.title} · ${e.da
       setTimeout(poll, 1500);
     } else {
       headline.textContent = "Danke für deine Zahlung!";
-      message.textContent = "Die Bestätigung dauert etwas länger als üblich. Deine Startnummer kommt per E-Mail – falls nicht innerhalb einer Stunde, melde dich bei uns mit deiner Referenz " + ref + ".";
+      message.textContent = "Die Bestätigung dauert etwas länger als üblich. Deine Startnummer kommt per E-Mail. Falls nicht innerhalb einer Stunde, melde dich bei uns mit deiner Referenz " + ref + ".";
     }
   }
   poll();

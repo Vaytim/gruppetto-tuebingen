@@ -36,6 +36,7 @@ export interface GruppettoEvent {
 
 /** Datum als "12. Dezember 2026" */
 export function germanDateLabel(dateISO: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateISO)) return "Termin folgt"; // Event ohne festen Termin (tbd)
   return new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
     new Date(`${dateISO}T12:00:00Z`),
   );
@@ -51,7 +52,7 @@ export const events: GruppettoEvent[] = [
     location: "Treffpunkt: Finanzamt Tübingen",
     level: "",
     description:
-      "Schau den Roastbears beim Rösten über die Schulter: Wir sind live dabei, wenn die Bohnen in die Trommel kommen – danach gibt's eine offene Fragerunde zu allem rund um Kaffee, von der Bohne bis in die Tasse.",
+      "Schau den Roastbears beim Rösten über die Schulter: Wir sind live dabei, wenn die Bohnen in die Trommel kommen. Danach gibt's eine offene Fragerunde zu allem rund um Kaffee, von der Bohne bis in die Tasse.",
     image: "/images/events/kaffeeroestung-roastbears.jpg",
   },
   {
@@ -75,7 +76,7 @@ export const events: GruppettoEvent[] = [
     location: "",
     level: "",
     description:
-      "Noch nie einen Triathlon gemacht? Swim, Bike, Run – ohne Zeitmessung, einfach zum Reinschnuppern!",
+      "Noch nie einen Triathlon gemacht? Swim, Bike, Run: ohne Zeitmessung, einfach zum Reinschnuppern!",
     image: "/images/events/no-time-triathlon.jpg",
   },
   {
@@ -87,7 +88,7 @@ export const events: GruppettoEvent[] = [
     location: "",
     level: "",
     description:
-      "Unser bekanntestes Format geht in Runde 2 – wie viele Höhenmeter schaffst du diesmal?",
+      "Unser bekanntestes Format geht in Runde 2. Wie viele Höhenmeter schaffst du diesmal?",
     image: "/images/events/everesting.jpg",
   },
   {
@@ -146,7 +147,8 @@ export function findEvent(id: string): GruppettoEvent | undefined {
 
 /** Anmeldeschluss: closesAt oder Beginn des Event-Tages (Europe/Berlin). */
 export function registrationClosesAt(event: GruppettoEvent): Date {
-  const raw = event.registration?.closesAt ?? `${event.dateISO}T00:00`;
+  // Ohne festen Termin bleibt die Anmeldung offen, bis ein Datum oder ein Anmeldeschluss gesetzt ist
+  const raw = event.registration?.closesAt ?? (event.dateISO ? `${event.dateISO}T00:00` : "2999-12-31T00:00");
   // Ohne Zeitzonenangabe als deutsche Zeit interpretieren (grob: MEZ/MESZ).
   if (/[zZ]|[+-]\d\d:?\d\d$/.test(raw)) return new Date(raw);
   const month = Number(raw.slice(5, 7));

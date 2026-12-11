@@ -16,11 +16,11 @@ const groups = [
       },
       {
         q: "Wie fit muss ich sein, um mitzufahren?",
-        html: `Wir fahren in mehreren Tempo-Gruppen. Die entspannteste ist unser After Work Ride mit einem Schnitt von rund 24 km/h – gemessen über die ganze Runde, Anstiege inklusive. Ist dir das noch zu schnell, starte mit einem <a href="/rookies">Rookie Ride</a>: Dort gibt die Gruppe das Tempo vor, nicht die Uhr.`,
+        html: `Wir fahren in mehreren Tempo-Gruppen. Die entspannteste ist unser After Work Ride mit einem Schnitt von rund 24 km/h, gemessen über die ganze Runde inklusive Anstiege. Ist dir das noch zu schnell, starte mit einem <a href="/rookies">Rookie Ride</a>: Dort gibt die Gruppe das Tempo vor, nicht die Uhr.`,
       },
       {
         q: "Kostet das Mitfahren etwas?",
-        html: `Nein. Unsere Weekly Rides sind und bleiben kostenlos. Nur bei manchen Events gibt es eine Teilnahmegebühr – die steht dann direkt beim Event.`,
+        html: `Nein. Unsere Weekly Rides sind und bleiben kostenlos. Nur bei manchen Events gibt es eine Teilnahmegebühr. Die steht dann direkt beim Event.`,
       },
       {
         q: "Muss ich mich vorher anmelden?",
@@ -28,11 +28,11 @@ const groups = [
       },
       {
         q: "Welches Rad brauche ich?",
-        html: `Rennrad oder Gravelbike – beides ist willkommen. Hauptsache, dein Rad ist fahrbereit.`,
+        html: `Rennrad oder Gravelbike, beides ist willkommen. Hauptsache, dein Rad ist fahrbereit.`,
       },
       {
         q: "Ist ein Helm Pflicht?",
-        html: `Ja. Ohne Helm kannst du leider nicht mitfahren – da machen wir keine Ausnahme.`,
+        html: `Ja. Ohne Helm kannst du leider nicht mitfahren, da machen wir keine Ausnahme.`,
       },
       {
         q: "Wie lang sind die Runden?",
@@ -44,7 +44,7 @@ const groups = [
       },
       {
         q: "Fahrt ihr auch bei Regen und im Winter?",
-        html: `Bei zu starkem Regen sagen wir den After Work Ride ab – das erfährst du rechtzeitig im <a href="${STRAVA}" target="_blank" rel="noopener">Strava Club</a> und auf <a href="${INSTAGRAM}" target="_blank" rel="noopener">Instagram</a>. Im Winter gibt es keine offiziellen Rides, unsere <a href="/events">Events</a> laufen aber weiter.`,
+        html: `Bei zu starkem Regen sagen wir den After Work Ride ab. Das erfährst du rechtzeitig im <a href="${STRAVA}" target="_blank" rel="noopener">Strava Club</a> und auf <a href="${INSTAGRAM}" target="_blank" rel="noopener">Instagram</a>. Im Winter gibt es keine offiziellen Rides, unsere <a href="/events">Events</a> laufen aber weiter.`,
       },
     ],
   },
@@ -53,15 +53,15 @@ const groups = [
     items: [
       {
         q: "Wie melde ich mich für ein Event an?",
-        html: `Alle Events findest du unter <a href="/events">Events</a>. Dort meldest du dich direkt an – bei Events mit Teilnahmegebühr bezahlst du gleich online. Danach bekommst du eine Bestätigung per E-Mail.`,
+        html: `Alle Events findest du unter <a href="/events">Events</a>. Dort meldest du dich direkt an. Bei Events mit Teilnahmegebühr bezahlst du gleich online. Danach bekommst du eine Bestätigung per E-Mail.`,
       },
       {
-        q: "Ich kann doch nicht – was jetzt?",
+        q: "Ich kann doch nicht. Was jetzt?",
         html: `Sag uns bitte so früh wie möglich Bescheid. Die Gebühr erstatten wir grundsätzlich nicht, du kannst deinen Platz aber nach Absprache an jemand anderen weitergeben. Alles Weitere steht in den <a href="/rechtliches#teilnahmebedingungen">Teilnahmebedingungen</a>.`,
       },
       {
         q: "Wo finde ich Fotos und Videos?",
-        html: `Bei vergangenen Events unter <a href="/events">Events</a> – über den Button „Fotos & Videos“. Das Passwort steht in deiner Anmeldebestätigung.`,
+        html: `Bei vergangenen Events unter <a href="/events">Events</a> über den Button „Fotos & Videos“. Das Passwort steht in deiner Anmeldebestätigung.`,
       },
     ],
   },
@@ -74,7 +74,7 @@ const groups = [
       },
       {
         q: "Muss ich Mitglied im Verein werden?",
-        html: `Nein. Den Verein haben wir nur gegründet, um eine Veranstaltungshaftpflichtversicherung abschließen zu können. Mitglieder nehmen wir nicht auf – mitfahren kannst du auch so.`,
+        html: `Nein. Den Verein haben wir nur gegründet, um eine Veranstaltungshaftpflichtversicherung abschließen zu können. Mitglieder nehmen wir nicht auf, mitfahren kannst du auch so.`,
       },
       {
         q: "Gibt es ein Gruppetto-Trikot?",
@@ -125,7 +125,7 @@ const faqLd = {
                 <span>{it.q}</span>
                 <span class="faq-plus" aria-hidden="true"></span>
               </summary>
-              {it.html ? <p set:html={it.html} /> : <p class="faq-todo">Antwort folgt.</p>}
+              <div class="faq-a">{it.html ? <p set:html={it.html} /> : <p class="faq-todo">Antwort folgt.</p>}</div>
             </details>
           ))}
         </div>
@@ -133,6 +133,41 @@ const faqLd = {
     ))}
   </section>
 </Layout>
+
+<script>
+  // Weiches Auf- und Zuklappen in allen Browsern (auch Safari): Höhe per Web Animation
+  const EASE = "cubic-bezier(0.76, 0, 0.24, 1)";
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll<HTMLDetailsElement>(".faq-list details").forEach((d) => {
+    const body = d.querySelector<HTMLElement>(".faq-a")!;
+    let anim: Animation | null = null;
+    d.querySelector("summary")!.addEventListener("click", (e) => {
+      e.preventDefault();
+      const opening = !d.classList.contains("is-open");
+      // Zu = Höhe 0 (geschlossene details melden sonst ihre alte Höhe); läuft gerade eine Animation, dort weitermachen
+      const from = anim || d.classList.contains("is-open") ? body.getBoundingClientRect().height : 0;
+      anim?.cancel();
+      d.classList.toggle("is-open", opening);
+      if (opening) d.open = true;
+      if (reduce) {
+        d.open = opening;
+        return;
+      }
+      const to = opening ? body.scrollHeight : 0;
+      anim = body.animate(
+        [
+          { height: `${from}px`, opacity: opening ? 0 : 1 },
+          { height: `${to}px`, opacity: opening ? 1 : 0 },
+        ],
+        { duration: 450, easing: EASE },
+      );
+      anim.onfinish = () => {
+        anim = null;
+        if (!opening) d.open = false;
+      };
+    });
+  });
+</script>
 
 <style>
   .faq { padding: 3rem 0 6rem; max-width: 52rem; margin: 0 auto; text-align: center; }
@@ -168,23 +203,16 @@ const faqLd = {
     content: ""; position: absolute; left: 0; top: calc(50% - 1px); width: 100%; height: 2px; background: var(--blue-500);
   }
   .faq-plus::after { transform: rotate(90deg); }
-  details[open] .faq-plus { transform: rotate(45deg); }
+  details.is-open .faq-plus { transform: rotate(45deg); }
 
   .faq-list details p { margin: 0; padding: 0 1.4rem 1.4rem; max-width: 42rem; color: var(--color-text-muted); line-height: 1.65; }
   .faq-list details p :global(a) { color: var(--color-text); text-underline-offset: 3px; }
   .faq-list details p :global(a:hover) { text-decoration-thickness: 2px; }
   .faq-todo { font-style: italic; opacity: 0.7; }
 
-  /* weiches Aufklappen in Browsern, die das schon können */
-  @supports (interpolate-size: allow-keywords) {
-    .faq-list { interpolate-size: allow-keywords; }
-    .faq-list details::details-content {
-      height: 0; overflow: clip; transition: height 0.4s cubic-bezier(0.76, 0, 0.24, 1), content-visibility 0.4s allow-discrete;
-    }
-    .faq-list details[open]::details-content { height: auto; }
-  }
+  .faq-a { overflow: hidden; }
   @media (prefers-reduced-motion: reduce) {
-    .faq-plus, .faq-list details::details-content { transition: none; }
+    .faq-plus { transition: none; }
   }
 
   @media (max-width: 760px) {

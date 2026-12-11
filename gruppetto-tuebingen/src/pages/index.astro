@@ -10,7 +10,13 @@
 import Layout from "../layouts/Layout.astro";
 import { codeEventsPublic, nextRookieRide, shortDate, splitEvents } from "../lib/public-events";
 import { dialHTML } from "../lib/event-dial";
+import { stackCount, stackHTML } from "../lib/event-stack";
 import "../styles/event-dial.css";
+import "../styles/event-stack.css";
+
+// Events-Feld auf der Startseite: "stack" = Bilder schieben sich beim Scrollen übereinander (nur kommende Events),
+// "dial" = bisheriges Events-Rad. Zum Vergleichen einfach umstellen.
+const EVENTS_LAYOUT: "stack" | "dial" = "stack";
 
 const hero = {
   // Hintergrundvideo: stumm, Dauerschleife. Poster = Standbild, bis das Video lädt.
@@ -21,11 +27,11 @@ const hero = {
 };
 
 const intro =
-  "Gruppetto Tübingen ist eine lokale Rennrad-Community rund um Tübingen – gemeinsame Ausfahrten, eine offene Community für Neueinsteiger:innen und unterschiedlichste Events. Alle werden hier fündig.";
+  "Wir sind eine lokale Rennrad-Community rund um Tübingen. Bei uns gibt es gemeinsame Ausfahrten, einen eigenen Einstieg für Neueinsteiger:innen und eigene Events.";
 
 const tiles = [
-  { title: "Weekly Rides", href: "/rides", text: "Regelmäßige Rides für alle Levels – vom entspannten Grundlagentraining bis zur zügigen Ausfahrt.", image: "/images/weekly-rides.jpg" },
-  { title: "Events", href: "/events", text: "Ausfahrten, Workshops und unser Saisonabschluss – alle Termine auf einen Blick.", image: "/images/events-everesting.jpg" },
+  { title: "Weekly Rides", href: "/rides", text: "Regelmäßige Rides für alle Levels, vom entspannten Grundlagentraining bis zur zügigen Ausfahrt.", image: "/images/weekly-rides.jpg" },
+  { title: "Events", href: "/events", text: "Ausfahrten, Workshops und unser Saisonabschluss. Alle Termine auf einen Blick.", image: "/images/events-everesting.jpg" },
   { title: "Über uns", href: "/ueber-uns", text: "Wer wir sind, wie wir fahren und wie du Anschluss findest.", image: "/images/ueber-uns.jpg" },
   { title: "Shop", href: "/shop", text: "Season 2026 Kit, Sticker und mehr aus der Gruppetto-Ausrüstung.", image: "/images/shop-collage.jpg" },
 ];
@@ -33,8 +39,8 @@ const tiles = [
 // Claim-Bild: Foto quer über die ganze Breite, darüber eine Box mit unserem Claim
 const claim = {
   image: "/images/claim-gruppe.jpg",
-  headline: "Wir stehen für Ausfahrten, bei denen keiner zurückbleibt.",
-  text: "Egal ob erste Ausfahrt oder hundertste – wir fahren zusammen los und kommen zusammen an. Offen für alle, kostenlos, mitten in Tübingen.",
+  headline: "Bei uns bleibt keiner zurück.",
+  text: "Egal ob erste Ausfahrt oder hundertste, wir fahren zusammen los und kommen zusammen an. Offen für alle, kostenlos, mitten in Tübingen.",
   cta: { label: "Mehr über uns", href: "/ueber-uns" },
 };
 
@@ -50,8 +56,8 @@ const SPATZWEAR = "https://www.spatzwear-custom.com/collections/gruppetto-tu";
 const shopBand = {
   title: "Gruppetto-Shop",
   items: [
-    { title: "Season 2026 Kit – Trikot", note: "Bei Spatzwear erhältlich", image: "/images/kit/trikot-vorne.jpg", href: SPATZWEAR },
-    { title: "Season 2026 Kit – Bib", note: "Bei Spatzwear erhältlich", image: "/images/kit/bib.jpg", href: SPATZWEAR },
+    { title: "Season 2026 Kit: Trikot", note: "Bei Spatzwear erhältlich", image: "/images/kit/trikot-vorne.jpg", href: SPATZWEAR },
+    { title: "Season 2026 Kit: Bib", note: "Bei Spatzwear erhältlich", image: "/images/kit/bib.jpg", href: SPATZWEAR },
     { title: "Gruppetto Sticker Set", note: "Bald verfügbar", image: "" /* noch kein Foto – weiße Fläche */, href: "/shop" },
   ],
   cta: { label: "Zum Shop", href: "/shop" },
@@ -63,10 +69,11 @@ const { upcoming } = splitEvents(codeEventsPublic(), 0);
 const rookie = nextRookieRide(codeEventsPublic());
 const next = upcoming[0];
 // Events-Rad: oben vergangene, unten kommende Events – Start beim nächsten Event
-const dial = dialHTML(codeEventsPublic());
+const dial = EVENTS_LAYOUT === "dial" ? dialHTML(codeEventsPublic()) : "";
+const stack = EVENTS_LAYOUT === "stack" ? stackHTML(codeEventsPublic()) : "";
 ---
 
-<Layout title="Startseite" description="Gruppetto Tübingen – die offene Rennrad- und Gravel-Community rund um Tübingen. Weekly Rides mittwochs und donnerstags, Rookie Rides für Einsteiger:innen und eigene Events." image="/images/og-startseite.jpg" fullBleed>
+<Layout title="Startseite" description="Gruppetto Tübingen ist die offene Rennrad- und Gravel-Community rund um Tübingen. Weekly Rides mittwochs und donnerstags, Rookie Rides für Einsteiger:innen und eigene Events." image="/images/og-startseite.jpg" fullBleed>
   <!-- 1. Hero -->
   <section class="hero">
     <video class="hero-img" poster={hero.poster} autoplay muted loop playsinline preload="auto" aria-hidden="true">
@@ -74,6 +81,15 @@ const dial = dialHTML(codeEventsPublic());
       <source src={hero.videoWebm} type="video/webm" />
     </video>
     <h1 class="hero-headline">{hero.headline.map((line) => <span>{line}</span>)}</h1>
+    <!-- Social-Links unten links: Symbol halbtransparent, beim Drüberfahren weiß (Instagram) bzw. Strava-Orange -->
+    <nav class="hero-social" aria-label="Gruppetto auf Social Media">
+      <a class="hs-link hs-ig" href="https://www.instagram.com/gruppetto.tuebingen/" target="_blank" rel="noopener" aria-label="Gruppetto auf Instagram">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/></svg>
+      </a>
+      <a class="hs-link hs-strava" href="https://www.strava.com/clubs/gruppetto-tuebingen" target="_blank" rel="noopener" aria-label="Gruppetto im Strava Club">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2 4 14h4l2-4 2 4h4L10 2Zm6 12-2 4-2-4h-2.5L14 22l4.5-8H16Z" fill="currentColor"/></svg>
+      </a>
+    </nav>
     <a class="hero-date" href="/events" data-next-event hidden={!next}>
       <span class="hero-date-label">Nächstes Event: <span data-next-title>{next?.title}</span></span>
       <span class="hero-date-value" data-next-date>{next ? shortDate(next.dateISO) : ""}</span>
@@ -112,9 +128,13 @@ const dial = dialHTML(codeEventsPublic());
   </section>
 
   <!-- 5. Events-Rad (Vorbild SWSH): Bild füllt die Box, rechts drehen sich die Titel -->
-  <section class="evd-section" aria-labelledby="evd-title">
-    <div class="evd" id="home-dial" tabindex="0" set:html={dial} />
-  </section>
+  {EVENTS_LAYOUT === "dial" ? (
+    <section class="evd-section" aria-labelledby="evd-title">
+      <div class="evd" id="home-dial" tabindex="0" set:html={dial} />
+    </section>
+  ) : (
+    <section class="evs" id="home-stack" aria-labelledby="evs-title" style={`--n:${stackCount(codeEventsPublic())}`} set:html={stack} />
+  )}
 
   <!-- 5b. Claim über einem Gruppenfoto (volle Breite) -->
   <section class="claim" aria-labelledby="claim-title">
@@ -146,10 +166,21 @@ const dial = dialHTML(codeEventsPublic());
   import { ensureAutoplay, initSmoothScroll, setScrollHold } from "../lib/motion";
   import { fetchEvents, codeEventsPublic, fetchRookieFull, nextRookieRide, shortDate, showRookieStatus, splitEvents } from "../lib/public-events";
   import { dialHTML, initDial, type SeatStatus } from "../lib/event-dial";
+  import { initStack, stackHTML } from "../lib/event-stack";
 
-  const dialBox = document.getElementById("home-dial")!;
+  // Events-Feld: Rad (#home-dial) oder Stapel (#home-stack) – je nach EVENTS_LAYOUT oben
   const dialScroll = { lenis: initSmoothScroll(), hold: setScrollHold }; // gibt das bestehende Lenis zurück
-  let dialCtl = initDial(dialBox, dialScroll);
+  const dialBox = document.getElementById("home-dial");
+  const stackBox = document.getElementById("home-stack");
+  const build = (all?: Parameters<typeof dialHTML>[0]) => {
+    if (dialBox) {
+      if (all) dialBox.innerHTML = dialHTML(all);
+      return initDial(dialBox, dialScroll);
+    }
+    if (all) stackBox!.innerHTML = stackHTML(all);
+    return initStack(stackBox!);
+  };
+  let dialCtl = build();
   // Teilnehmerzahlen der Events mit Anmeldung
   let seatStatus: SeatStatus = {};
   fetch("/api/event-status", { cache: "no-store" })
@@ -178,10 +209,9 @@ const dial = dialHTML(codeEventsPublic());
     if (!all) return;
     const { upcoming } = splitEvents(all, 0);
     // Hat die Edge Function das Rad schon mit aktuellen Daten ausgeliefert, nicht neu aufbauen
-    if (!dialBox.hasAttribute("data-live")) {
+    if (!(dialBox ?? stackBox)!.hasAttribute("data-live")) {
       dialCtl.stop();
-      dialBox.innerHTML = dialHTML(all);
-      dialCtl = initDial(dialBox, dialScroll);
+      dialCtl = build(all);
       dialCtl.setSeats(seatStatus);
     }
     const next = upcoming[0];
@@ -214,6 +244,15 @@ const dial = dialHTML(codeEventsPublic());
     position: absolute; z-index: 1; right: var(--gutter); bottom: 6vh; display: grid; justify-items: end; text-decoration: none;
   }
   .hero-date[hidden] { display: none; }
+
+  /* Social-Links unten links im Hero */
+  .hero-social { position: absolute; z-index: 1; left: var(--gutter); bottom: 6vh; display: flex; gap: 1.6rem; }
+  .hs-link { display: block; text-decoration: none; color: rgba(242, 242, 242, 0.55); transition: color 0.25s ease; }
+  .hs-link svg { width: 2.6rem; height: 2.6rem; transition: transform 0.25s ease; }
+  .hs-ig:hover, .hs-ig:focus-visible { color: #fff; }
+  .hs-strava:hover, .hs-strava:focus-visible { color: #fc4c02; } /* Strava-Orange */
+  .hs-link:hover svg { transform: translateY(-2px); }
+  @media (prefers-reduced-motion: reduce) { .hs-link, .hs-link svg { transition: none; } }
   .hero-date-label { font-size: 1rem; margin-bottom: 0.5rem; }
   .hero-date-value { font-family: var(--font-title); font-size: clamp(3.5rem, 9vw, 9.5rem); line-height: 0.9; color: var(--color-highlight); }
 
@@ -297,7 +336,9 @@ const dial = dialHTML(codeEventsPublic());
   /* Mobil */
   @media (max-width: 760px) {
     .hero-headline { padding-top: 22vh; }
-    .hero-date { left: var(--gutter); }
+    .hero-date { left: var(--gutter); bottom: calc(4vh + 3.6rem); } /* Platz für die Social-Symbole darunter */
+    .hero-social { bottom: 4vh; }
+    .hs-link svg { width: 2.2rem; height: 2.2rem; }
     .hero-date-label { text-align: right; }
     .intro { grid-template-columns: 1fr; padding: 4rem var(--gutter); }
     .intro p { grid-column: 1; }

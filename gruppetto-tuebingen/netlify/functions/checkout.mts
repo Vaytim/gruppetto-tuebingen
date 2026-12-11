@@ -107,7 +107,7 @@ export default async (req: Request) => {
       ],
       metadata: { eventId: event.id, reservationId, name },
       payment_intent_data: {
-        description: `${event.title} – ${name}`,
+        description: `${event.title}, ${name}`,
         metadata: { eventId: event.id, reservationId },
       },
       success_url: `${base}/events/danke?event=${encodeURIComponent(event.id)}&ref=${reservationId}`,

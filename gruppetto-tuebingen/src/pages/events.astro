@@ -8,19 +8,19 @@ import "../styles/event-slider.css";
 const { upcoming, past } = splitEvents(codeEventsPublic(), Infinity); // alle vergangenen
 ---
 
-<Layout title="Events" description="Alle Events von Gruppetto Tübingen: gemeinsame Ausfahrten, Workshops und unser Saisonabschluss – Anmeldung direkt hier auf der Seite." image="/images/og-events.jpg" fullBleed>
+<Layout title="Events" description="Alle Events von Gruppetto Tübingen: gemeinsame Ausfahrten, Workshops und unser Saisonabschluss. Anmeldung direkt hier auf der Seite." image="/images/og-events.jpg" fullBleed>
   <!-- Kommende Events: gleiche Slider-Blöcke wie auf der Startseite -->
   <section class="slider events-slider" aria-labelledby="events-title">
     <div class="slider-head">
       <h1 id="events-title">Events</h1>
     </div>
-    <p class="events-intro">Wir haben euer Feedback der letzten Saison ausgewertet. Der klare Wunsch: mehr gemeinsame Events! Wer wären wir, wenn wir dem nicht nachkommen? Hier findet ihr unseren aktuellen Eventkalender und alle von uns organisierten Rides.</p>
+    <p class="events-intro">Einen Wunsch hören wir von euch immer wieder: mehr gemeinsame Events! Wer wären wir, wenn wir dem nicht nachkommen würden? Hier findet ihr unseren aktuellen Eventkalender und alle von uns organisierten Rides.</p>
     <p class="notice" id="cancel-notice" hidden>
-      Bezahlung abgebrochen – du bist nicht angemeldet. Dein reservierter Platz wird in Kürze wieder freigegeben.
+      Bezahlung abgebrochen, du bist nicht angemeldet. Dein reservierter Platz wird in Kürze wieder freigegeben.
     </p>
     <!-- Kommende Events als Raster (der seitliche Scroll-Effekt läuft jetzt auf der Startseite) -->
     <div class="upcoming-grid" id="events-upcoming" set:html={upcoming.map((e) => slideHTML(e, { mode: "detail" })).join("") + tbdSlidesHTML(tbdFill(upcoming.length))} />
-    <p class="no-events" id="events-none" hidden={upcoming.length > 0}>Aktuell sind keine Events geplant - schaut bald wieder vorbei!</p>
+    <p class="no-events" id="events-none" hidden={upcoming.length > 0}>Aktuell sind keine Events geplant. Schaut bald wieder vorbei!</p>
   </section>
 
   <!-- Vergangene Events: separat darunter, kleiner -->
@@ -68,7 +68,7 @@ const { upcoming, past } = splitEvents(codeEventsPublic(), Infinity); // alle ve
           Passwort
           <input name="password" type="password" autocomplete="current-password" required maxlength="200" />
         </label>
-        <p class="form-hint" style="text-align:left;margin-top:.6rem">Jedes Event hat sein eigenes Passwort. Es steht in deiner Anmeldebestätigung – oder frag uns bei der nächsten Ausfahrt.</p>
+        <p class="form-hint" style="text-align:left;margin-top:.6rem">Jedes Event hat sein eigenes Passwort. Es steht in deiner Anmeldebestätigung, oder frag uns bei der nächsten Ausfahrt.</p>
       </div>
       <p class="form-error" role="alert" hidden></p>
       <button type="submit" class="btn-pay" data-step="password">Öffnen</button>

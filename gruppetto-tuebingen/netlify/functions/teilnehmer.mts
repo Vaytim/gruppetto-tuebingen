@@ -417,7 +417,7 @@ export default async (req: Request) => {
   if (req.method === "POST" && url.searchParams.get("action") === "offseason") {
     const value = (await req.formData()).get("value");
     const s = await updateSettings(store, { offseason: value === "on" });
-    return overviewPage(await loadAll(), await listPayouts(store), s, s.offseason ? "Off-Season ist jetzt aktiv." : "Off-Season ist beendet – die Rides sind wieder sichtbar.");
+    return overviewPage(await loadAll(), await listPayouts(store), s, s.offseason ? "Off-Season ist jetzt aktiv." : "Off-Season ist beendet, die Rides sind wieder sichtbar.");
   }
   const settings = await readSettings(store);
 
@@ -459,14 +459,14 @@ export default async (req: Request) => {
           settings,
           r.payouts
             ? `Testmodus: Auszahlung über ${(r.amount / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" })} simuliert.`
-            : "Testmodus: Nichts auszuzahlen – erst eine Testanmeldung bezahlen.",
+            : "Testmodus: Nichts auszuzahlen. Erst eine Testanmeldung bezahlen.",
         );
       }
       const r = await syncRecent(store);
       flash = `Abgleich fertig: ${r.feesFilled} Gebühr(en) nachgetragen, ${r.payouts} Auszahlung(en) verarbeitet.`;
     } catch (err) {
       console.error("Abgleich fehlgeschlagen", err);
-      flash = "Abgleich fehlgeschlagen – bitte später erneut versuchen (Details im Netlify-Log).";
+      flash = "Abgleich fehlgeschlagen. Bitte später erneut versuchen (Details im Netlify-Log).";
     }
     return overviewPage(await loadAll(), await listPayouts(store), settings, flash);
   }
