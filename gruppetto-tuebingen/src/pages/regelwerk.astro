@@ -21,7 +21,6 @@ const vorDerFahrt = [
   { title: "Die StVO gilt immer", text: "Rote Ampeln, Vorfahrt und Einbahnstraßen gelten auch in der Gruppe. Wer gegen die Verkehrsregeln fährt, gefährdet alle und schadet dem Ruf des Gruppettos." },
   { title: "Ausrüstung", text: "Helm ist Pflicht. Das Rad ist verkehrssicher, Bremsen und Reifen sind in Ordnung. Pack bitte ein: Ersatzschlauch, Pumpe oder Kartusche, Reifenheber, Getränk, etwas zu essen und dein Handy mit Notfallkontakt. Bei Dämmerung und in der dunklen Jahreszeit Licht vorne und hinten." },
   { title: "Strecke und GPX", text: "Route, Länge und Höhenmeter stehen vor der Fahrt fest und werden geteilt. Wer die Strecke auf dem Gerät hat, kann sich bei einer Trennung selbst zurechtfinden." },
-  { title: "Ride Captain", text: "Jede Gruppe hat einen Ride Captain. Er oder sie kennt die Strecke, gibt das Tempo vor, entscheidet unterwegs und hat das letzte Wort, wenn es um Sicherheit geht." },
   { title: "Pünktlich am Start", text: "Weekly Ride: mittwochs 18:15 Uhr ab Finanzamt Tübingen, Zusage über Strava. Wir fahren nach kurzer Absprache pünktlich los." },
 ];
 
@@ -33,7 +32,7 @@ const unterwegs = [
   { title: "Kreuzungen und Kurven", text: "Vor Kreuzungen, Kurven und Engstellen wird das Tempo rechtzeitig reduziert. Niemand verlässt sich darauf, dass „es frei ist“, nur weil der Vordermann gefahren ist; jede und jeder schaut selbst." },
   { title: "Warten nach dem Anstieg", text: "Am Berg fährt jede und jeder sein eigenes Tempo. Oben wird gewartet, bis alle da sind, an einer Stelle, an der die Gruppe niemanden behindert." },
   { title: "Vorne wird das Tempo gemacht", text: "Die Spitze fährt das angekündigte Tempo der Gruppe, nicht ihr eigenes. Wer vorne fährt, schaut auf die Gruppe hinter sich und meldet Hindernisse früh." },
-  { title: "Kreisel nur nach Absprache", text: "Belgischer Kreisel und Führungswechsel nur, wenn der Ride Captain ihn ansagt und die Gruppe ihn beherrscht. Bei Rookie Rides fahren wir ohne Kreisel." },
+  { title: "Kreisel nur nach Absprache", text: "Belgischer Kreisel und Führungswechsel nur, wenn er vorher in der Gruppe abgesprochen ist und die Gruppe ihn beherrscht. Bei Rookie Rides fahren wir ohne Kreisel." },
   { title: "Das Ende der Gruppe", text: "Am Ende fährt ein erfahrener Schlussfahrer. Er oder sie achtet darauf, dass niemand verloren geht, und gibt der Spitze Bescheid, wenn die Gruppe reißt." },
 ];
 
@@ -47,7 +46,7 @@ const verkehr = [
 const nr = (i: number) => String(i).padStart(2, "0");
 ---
 
-<Layout title="Regelwerk" description="Der Gruppetto-Kodex: unsere Haltung, 17 Regeln fürs Fahren in der Gruppe und die wichtigsten Verkehrsregeln.">
+<Layout title="Regelwerk" description="Der Gruppetto-Kodex: unsere Haltung, 16 Regeln fürs Fahren in der Gruppe und die wichtigsten Verkehrsregeln.">
   <section class="rw-hero">
     <p class="rw-kicker">Gruppetto-Kodex · Stand Dezember 2026</p>
     <h1 class="rw-title">Regelwerk</h1>
@@ -69,7 +68,7 @@ const nr = (i: number) => String(i).padStart(2, "0");
   </section>
 
   <section class="rw-section" aria-labelledby="rw-kodex">
-    <h2 id="rw-kodex">Ride-Kodex: 17 Regeln fürs Fahren in der Gruppe</h2>
+    <h2 id="rw-kodex">Ride-Kodex: 16 Regeln fürs Fahren in der Gruppe</h2>
 
     <h3 class="rw-group">Vor der Fahrt</h3>
     <ol class="rw-list">
@@ -110,7 +109,7 @@ const nr = (i: number) => String(i).padStart(2, "0");
   <section class="rw-section rw-text" aria-labelledby="rw-eigen">
     <h2 id="rw-eigen">Eigenverantwortung</h2>
     <p>
-      Jede und jeder fährt auf eigene Verantwortung und ist für das eigene Rad, die eigene Fahrweise und die Einhaltung der Verkehrsregeln selbst verantwortlich. Ride Captains und Organisatoren sind ehrenamtlich unterwegs und geben Orientierung, sie übernehmen aber nicht die Verantwortung für das Fahrverhalten Einzelner. Ein Haftungsausschluss deckt grobe Fahrlässigkeit nicht ab; wer grob gegen diesen Kodex oder die StVO verstößt, haftet selbst.
+      Jede und jeder fährt auf eigene Verantwortung und ist für das eigene Rad, die eigene Fahrweise und die Einhaltung der Verkehrsregeln selbst verantwortlich. Die Organisatoren sind ehrenamtlich unterwegs und geben Orientierung, sie übernehmen aber nicht die Verantwortung für das Fahrverhalten Einzelner. Ein Haftungsausschluss deckt grobe Fahrlässigkeit nicht ab; wer grob gegen diesen Kodex oder die StVO verstößt, haftet selbst.
     </p>
     <p class="rw-note">Wer sich wiederholt nicht an den Kodex hält, kann von Ausfahrten und Events ausgeschlossen werden.</p>
   </section>
@@ -118,7 +117,7 @@ const nr = (i: number) => String(i).padStart(2, "0");
   <section class="rw-section rw-text rw-cta" aria-labelledby="rw-mitmachen">
     <h2 id="rw-mitmachen">Mitmachen</h2>
     <p>
-      Gruppetto braucht Leute, die anpacken: Ride Captains und Schlussfahrer, Routenscouts, Fotografinnen und Fotografen, Helferinnen und Helfer bei Events. Sprich uns beim Weekly Ride an oder melde dich über Instagram und Strava.
+      Gruppetto braucht Leute, die anpacken: Schlussfahrer, Routenscouts, Fotografinnen und Fotografen, Helferinnen und Helfer bei Events. Sprich uns beim Weekly Ride an oder melde dich über Instagram und Strava.
     </p>
     <div class="rw-buttons">
       <a class="btn" href={INSTAGRAM} target="_blank" rel="noopener">Instagram ↗</a>
