@@ -61,7 +61,7 @@ export interface LedgerStore {
 
 export class ConflictError extends Error {}
 
-function emptyLedger(firstStartNumber: number): EventLedger {
+export function emptyLedger(firstStartNumber: number): EventLedger {
   return { pending: {}, paid: [], nextStartNumber: firstStartNumber };
 }
 
