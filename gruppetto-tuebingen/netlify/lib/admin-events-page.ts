@@ -21,7 +21,7 @@ import {
   videoStore,
   videoUrl,
 } from "./event-store";
-import { type LedgerStore, isActive, readLedger, seatsTaken, updateJSON } from "./registrations";
+import { type LedgerStore, emptyLedger, isActive, readLedger, seatsTaken, updateJSON } from "./registrations";
 import { escapeHtml as h, json } from "./services";
 
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
@@ -154,6 +154,11 @@ interface Booking {
 }
 const NO_BOOKING: Booking = { active: 0, pending: 0, hasAny: false };
 
+/** Mit Stripe-Testschlüssel sind alle Anmeldungen Testzahlungen ohne echtes Geld. */
+const testPaymentsOnly = () => process.env.GRUPPETTO_TESTMODUS === "1" || /^(sk|rk)_test_/.test(process.env.STRIPE_SECRET_KEY ?? "");
+/** Löschen ist erlaubt, wenn es keine Anmeldungen gibt oder alle nur Testzahlungen sind. */
+const canDelete = (b: Booking) => !b.hasAny || testPaymentsOnly();
+
 async function bookingOf(store: LedgerStore, id: string, first?: number): Promise<Booking> {
   const l = await readLedger(store, id, first);
   const active = l.paid.filter(isActive).length;
@@ -258,8 +263,8 @@ function card(r: AdminRow, status: "heute" | "kommend" | "vergangen") {
       ${r.registration || r.booking.hasAny ? `<a class="btn small sec" href="?event=${encodeURIComponent(r.id)}">Teilnehmer</a>` : ""}
       ${r.reelUrl ? `<a class="btn small sec" href="${h(r.reelUrl)}" target="_blank" rel="noopener">Reel ↗</a>` : ""}
       ${
-        r.source === "admin" && !r.booking.hasAny
-          ? `<form method="post" action="?tab=events&action=event-delete" onsubmit="return confirm('Event wirklich löschen? Bild und Video werden mit gelöscht.')">
+        r.source === "admin" && canDelete(r.booking)
+          ? `<form method="post" action="?tab=events&action=event-delete" onsubmit="return confirm('Event wirklich löschen? Bild und Video werden mit gelöscht.${r.booking.hasAny ? " Die Test-Anmeldungen werden ebenfalls entfernt." : ""}')">
           <input type="hidden" name="id" value="${h(r.id)}"><button class="btn small danger">Löschen</button></form>`
           : r.edited
             ? `<form method="post" action="?tab=events&action=event-reset" onsubmit="return confirm('Alle Änderungen an diesem Event zurücksetzen?')">
@@ -765,10 +770,13 @@ export async function handleEventSave(store: LedgerStore, form: FormData): Promi
 
 export async function handleEventDelete(store: LedgerStore, form: FormData): Promise<Result> {
   const id = String(form.get("id") ?? "");
-  if ((await bookingOf(store, id)).hasAny)
+  const booking = await bookingOf(store, id);
+  if (!canDelete(booking))
     return { error: "Dieses Event hat schon Anmeldungen und kann nicht gelöscht werden. Du kannst die Anmeldung pausieren." };
   const removed = await deleteStoredEvent(store, id);
   if (!removed) return { error: "Event nicht gefunden." };
+  // Test-Anmeldungen mit entfernen, sonst hängen sie an einem neuen Event mit derselben ID
+  if (booking.hasAny) await store.setJSON(id, emptyLedger(1));
   if (removed.imageId) await imageStore().remove(removed.imageId).catch(() => {});
   await deleteVideo(removed.reelVideoId);
   return { flash: `„${removed.title}“ gelöscht.` };
