@@ -50,7 +50,8 @@ const faq = [
   },
 ];
 
-// Team – Fotos als public/images/team/<slug>.jpg ablegen (Hochformat 4:5).
+// Team – Fotos als public/images/team/<slug>.jpg ablegen (Hochformat 4:5), farbig.
+// Optional <slug>-portrait.jpg: neutrales Porträt, das beim Hovern eingeblendet wird.
 // Fehlt ein Foto, erscheinen die Initialen. `line` ist ein kurzer, scherzhafter Satz (optional).
 const team = [
   { slug: "simon-vogel", name: "Simon Vogel", role: "Gründer", line: "Eigentlich Schwimmer, findet aber, wer Rennrad fährt, kommt um Triathlon nicht mehr herum." },
@@ -58,10 +59,11 @@ const team = [
   { slug: "leon-koschel", name: "Leon Koschel", role: "Organisation", line: "Glaubt immer noch, dass ihn das Gym davor rettet, durchs Rennradfahren seine Muskeln zu verlieren." },
   { slug: "tim-hitzler", name: "Tim Hitzler", role: "Organisation / Social Media", line: "Kann eigentlich alles, outsourct aber gern an die KI. Nur den Kaffee brüht er noch selbst, da traut er niemandem." },
 ].map((m) => {
-  const src = `/images/team/${m.slug}.jpg`;
+  const img = (name: string) => (existsSync(`public/images/team/${name}.jpg`) ? `/images/team/${name}.jpg` : null);
   return {
     ...m,
-    photo: existsSync(`public${src}`) ? src : null,
+    photo: img(m.slug),
+    portrait: img(`${m.slug}-portrait`),
     initials: m.name.split(" ").map((w) => w[0]).join(""),
   };
 });
@@ -139,8 +141,9 @@ const timeline = [
         <li class="uu-member">
           <div class="uu-member-photo">
             {m.photo
-              ? <img src={m.photo} alt={`Porträt von ${m.name}`} loading="lazy" />
+              ? <img src={m.photo} alt={m.name} loading="lazy" />
               : <span class="uu-member-initials" aria-hidden="true">{m.initials}</span>}
+            {m.photo && m.portrait && <img class="uu-member-portrait" src={m.portrait} alt="" aria-hidden="true" loading="lazy" />}
           </div>
           <h3>{m.name}</h3>
           <p class="uu-member-role">{m.role}</p>
@@ -212,9 +215,12 @@ const timeline = [
   .uu-member-photo { position: relative; overflow: hidden; aspect-ratio: 4 / 5; margin-bottom: 1.1rem; background: linear-gradient(135deg, var(--navy-700), var(--blue-500)); }
   .uu-member-photo img {
     display: block; width: 100%; height: 100%; object-fit: cover;
-    filter: grayscale(1); transition: filter 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
-  .uu-member:hover .uu-member-photo img { filter: none; transform: scale(1.06); }
+  /* Hover: neutrales Porträt blendet über das farbige Foto; ohne Porträt nur leichter Zoom */
+  .uu-member-photo .uu-member-portrait { position: absolute; inset: 0; opacity: 0; }
+  .uu-member:hover .uu-member-portrait { opacity: 1; }
+  .uu-member:hover .uu-member-photo img:only-child { transform: scale(1.06); }
   .uu-member-initials {
     position: absolute; inset: 0; display: grid; place-items: center;
     font-family: var(--font-title); font-size: clamp(2.6rem, 5vw, 4.5rem); color: var(--light-100); letter-spacing: -0.02em;
@@ -224,7 +230,6 @@ const timeline = [
   .uu-member-role { margin: 0.3rem 0 0; color: var(--color-highlight); font-weight: 600; font-size: 0.95rem; }
   @media (prefers-reduced-motion: reduce) { .uu-member-photo img { transition: none; } .uu-member:hover .uu-member-photo img { transform: none; } }
   @media (max-width: 1000px) { .uu-team-grid { grid-template-columns: repeat(2, 1fr); gap: 2rem 18px; } }
-  @media (hover: none) { .uu-member-photo img { filter: none; } }
 
   .uu-story { padding: 4rem var(--gutter) 2rem; }
   .uu-story-lead { margin: -1rem 0 2rem; color: var(--color-text-muted); font-size: 1.1rem; }
