@@ -16,7 +16,7 @@ import { verein } from "../data/verein";
     </p>
 
     <h3>Vertreten durch den Vorstand</h3>
-    <p>{verein.vorstand}</p>
+    <p set:html={verein.vertretung.join("<br />")} />
 
     <h3>Kontakt</h3>
     <p>
