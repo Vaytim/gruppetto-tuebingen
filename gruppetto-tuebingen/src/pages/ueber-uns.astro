@@ -1,7 +1,6 @@
 ---
 // Über uns – Texte unten anpassen. FAQ steht in `faq`, die Geschichte in `timeline`.
 import Layout from "../layouts/Layout.astro";
-import { existsSync } from "node:fs";
 
 const STRAVA = "https://www.strava.com/clubs/gruppetto-tuebingen";
 const INSTAGRAM = "https://www.instagram.com/gruppetto.tuebingen/";
@@ -48,39 +47,6 @@ const faq = [
     q: "Und danach?",
     html: `Oft lassen wir den Abend noch gemeinsam ausklingen, mal hier, mal dort. Bleib gerne dabei!`,
   },
-];
-
-// Team – Fotos als public/images/team/<slug>.jpg ablegen (Hochformat 4:5), farbig.
-// Optional <slug>-portrait.jpg: neutrales Porträt, das beim Hovern eingeblendet wird.
-// Fehlt ein Foto, erscheinen die Initialen. `line` ist ein kurzer, scherzhafter Satz (optional).
-const team = [
-  { slug: "simon-vogel", name: "Simon Vogel", role: "1. Vorsitzender · Gründer", line: "Eigentlich Schwimmer, findet aber, wer Rennrad fährt, kommt um Triathlon nicht mehr herum." },
-  { slug: "max-gerz", name: "Max Gerz", role: "2. Vorsitzender · Mitgründer", line: "Versucht fieberhaft, möglichst wenig zu arbeiten, damit mehr Zeit fürs Radfahren bleibt." },
-  { slug: "leon-koschel", name: "Leon Koschel", role: "Organisation", line: "Glaubt immer noch, dass ihn das Gym davor rettet, durchs Rennradfahren seine Muskeln zu verlieren." },
-  { slug: "tim-hitzler", name: "Tim Hitzler", role: "Kassenwart · Organisation / Social Media", line: "Kann eigentlich alles, outsourct aber gern an die KI. Nur den Kaffee brüht er noch selbst, da traut er niemandem." },
-];
-
-// Helfende Hände in der Organisation – gleiche Karten wie oben, Fotos ebenfalls unter public/images/team/.
-// shortcut: Rolle und Satz sind noch Platzhalter, ersetzen sobald die Texte da sind.
-const helfer = [
-  { slug: "emma-paul", name: "Emma Paul", role: "[Rolle folgt]", line: "[Satz folgt]" },
-  { slug: "tobias-philipp", name: "Tobias Philipp", role: "[Rolle folgt]", line: "[Satz folgt]" },
-  { slug: "felix-jaep", name: "Felix Jaep", role: "[Rolle folgt]", line: "[Satz folgt]" },
-];
-
-const withPhotos = (list: typeof team) =>
-  list.map((m) => {
-    const img = (name: string) => (existsSync(`public/images/team/${name}.jpg`) ? `/images/team/${name}.jpg` : null);
-    return {
-      ...m,
-      photo: img(m.slug),
-      portrait: img(`${m.slug}-portrait`),
-      initials: m.name.split(" ").map((w) => w[0]).join(""),
-    };
-  });
-const groups = [
-  { id: "kern", title: null, members: withPhotos(team) },
-  { id: "helfer", title: "Ohne euch wäre das alles nicht möglich", members: withPhotos(helfer) },
 ];
 
 const timeline = [
@@ -148,29 +114,8 @@ const timeline = [
     <p class="uu-note">Die Teilnahme an unseren Ausfahrten und Events erfolgt auf eigene Verantwortung.</p>
   </section>
 
-  <section class="uu-team" aria-labelledby="uu-team-title">
-    <h2 id="uu-team-title">Wer dahintersteckt</h2>
-    <p class="uu-team-lead">Diese vier halten beim Gruppetto die Fäden zusammen.</p>
-    {groups.map((g) => (
-      <Fragment>
-        {g.title && <h3 class="uu-team-sub">{g.title}</h3>}
-        <ul class="uu-team-grid">
-          {g.members.map((m) => (
-            <li class="uu-member">
-              <div class="uu-member-photo">
-                {m.photo
-                  ? <img src={m.photo} alt={m.name} loading="lazy" />
-                  : <span class="uu-member-initials" aria-hidden="true">{m.initials}</span>}
-                {m.photo && m.portrait && <img class="uu-member-portrait" src={m.portrait} alt="" aria-hidden="true" loading="lazy" />}
-              </div>
-              <h3>{m.name}</h3>
-              <p class="uu-member-role">{m.role}</p>
-              {m.line && <p class="uu-member-line">~ {m.line}</p>}
-            </li>
-          ))}
-        </ul>
-      </Fragment>
-    ))}
+  <section class="uu-teamlink">
+    <a href="/team">Wer hinter dem Gruppetto steckt: Lerne unser Team kennen →</a>
   </section>
 
   <section class="uu-story" aria-labelledby="uu-story-title">
@@ -228,29 +173,9 @@ const timeline = [
   .uu-list p :global(a) { color: var(--color-text); text-underline-offset: 3px; }
   .uu-note { margin: 1.5rem 0 0; font-size: 0.9rem; color: var(--color-text-muted); }
 
-  .uu-team { padding: 4rem var(--gutter) 2rem; }
-  .uu-team > h2 { margin: 0 0 2rem; font-size: clamp(1.8rem, 3.2vw, 2.8rem); line-height: 1.1; }
-  .uu-team-lead { margin: -1rem 0 2rem; color: var(--color-text-muted); font-size: 1.1rem; }
-  .uu-team-sub { margin: 4rem 0 1.5rem; font-family: var(--font-title); font-weight: 500; font-size: clamp(1.4rem, 2.4vw, 2rem); line-height: 1.15; }
-  .uu-team-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
-  .uu-member-photo { position: relative; overflow: hidden; aspect-ratio: 4 / 5; margin-bottom: 1.1rem; background: linear-gradient(135deg, var(--navy-700), var(--blue-500)); }
-  .uu-member-photo img {
-    display: block; width: 100%; height: 100%; object-fit: cover;
-    transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-  /* Hover: neutrales Porträt blendet über das farbige Foto; ohne Porträt nur leichter Zoom */
-  .uu-member-photo .uu-member-portrait { position: absolute; inset: 0; opacity: 0; }
-  .uu-member:hover .uu-member-portrait { opacity: 1; }
-  .uu-member:hover .uu-member-photo img:only-child { transform: scale(1.06); }
-  .uu-member-initials {
-    position: absolute; inset: 0; display: grid; place-items: center;
-    font-family: var(--font-title); font-size: clamp(2.6rem, 5vw, 4.5rem); color: var(--light-100); letter-spacing: -0.02em;
-  }
-  .uu-member h3 { margin: 0; font-family: var(--font-title); font-weight: 500; font-size: clamp(1.3rem, 2vw, 1.7rem); line-height: 1.15; }
-  .uu-member-line { margin: 0.6rem 0 0; font-style: italic; color: var(--color-text-muted); font-size: 0.95rem; line-height: 1.45; }
-  .uu-member-role { margin: 0.3rem 0 0; color: var(--color-highlight); font-weight: 600; font-size: 0.95rem; }
-  @media (prefers-reduced-motion: reduce) { .uu-member-photo img { transition: none; } .uu-member:hover .uu-member-photo img { transform: none; } }
-  @media (max-width: 1000px) { .uu-team-grid { grid-template-columns: repeat(2, 1fr); gap: 2rem 18px; } }
+
+  .uu-teamlink { padding: 2.5rem var(--gutter) 0; }
+  .uu-teamlink a { font-family: var(--font-title); font-size: clamp(1.3rem, 2.2vw, 1.8rem); color: var(--color-text); text-underline-offset: 6px; }
 
   .uu-story { padding: 4rem var(--gutter) 2rem; }
   .uu-story-lead { margin: -1rem 0 2rem; color: var(--color-text-muted); font-size: 1.1rem; }

@@ -1,0 +1,123 @@
+---
+// Team: Leitung, Helfende und eine Bildercollage.
+// Collage-Bilder einfach in public/images/collage/ ablegen (jpg/webp/png), sie erscheinen automatisch.
+import Layout from "../layouts/Layout.astro";
+import { existsSync, readdirSync } from "node:fs";
+
+// Team – Fotos als public/images/team/<slug>.jpg ablegen (Hochformat 4:5), farbig.
+// Optional <slug>-portrait.jpg: neutrales Porträt, das beim Hovern eingeblendet wird.
+// Fehlt ein Foto, erscheinen die Initialen. `line` ist ein kurzer, scherzhafter Satz (optional).
+const team = [
+  { slug: "simon-vogel", name: "Simon Vogel", role: "1. Vorsitzender · Gründer", line: "Eigentlich Schwimmer, findet aber, wer Rennrad fährt, kommt um Triathlon nicht mehr herum." },
+  { slug: "max-gerz", name: "Max Gerz", role: "2. Vorsitzender · Mitgründer", line: "Versucht fieberhaft, möglichst wenig zu arbeiten, damit mehr Zeit fürs Radfahren bleibt." },
+  { slug: "leon-koschel", name: "Leon Koschel", role: "Organisation", line: "Glaubt immer noch, dass ihn das Gym davor rettet, durchs Rennradfahren seine Muskeln zu verlieren." },
+  { slug: "tim-hitzler", name: "Tim Hitzler", role: "Kassenwart · Organisation / Social Media", line: "Kann eigentlich alles, outsourct aber gern an die KI. Nur den Kaffee brüht er noch selbst, da traut er niemandem." },
+];
+
+// Helfende Hände in der Organisation – gleiche Karten wie oben, Fotos ebenfalls unter public/images/team/.
+// shortcut: Rolle und Satz sind noch Platzhalter, ersetzen sobald die Texte da sind.
+const helfer = [
+  { slug: "emma-paul", name: "Emma Paul", role: "[Rolle folgt]", line: "[Satz folgt]" },
+  { slug: "tobias-philipp", name: "Tobias Philipp", role: "[Rolle folgt]", line: "[Satz folgt]" },
+  { slug: "felix-jaep", name: "Felix Jaep", role: "[Rolle folgt]", line: "[Satz folgt]" },
+];
+
+const withPhotos = (list: typeof team) =>
+  list.map((m) => {
+    const img = (name: string) => (existsSync(`public/images/team/${name}.jpg`) ? `/images/team/${name}.jpg` : null);
+    return {
+      ...m,
+      photo: img(m.slug),
+      portrait: img(`${m.slug}-portrait`),
+      initials: m.name.split(" ").map((w) => w[0]).join(""),
+    };
+  });
+const groups = [
+  { id: "kern", title: null, members: withPhotos(team) },
+  { id: "helfer", title: "Ohne euch wäre das alles nicht möglich", members: withPhotos(helfer) },
+];
+
+
+// shortcut: bis eigene Collage-Bilder da sind, zeigen wir vorhandene Fotos der Website
+const COLLAGE_DIR = "public/images/collage";
+const fallback = [
+  "/images/gruppe-ausfahrt.jpg", "/images/events/girls-ride.jpg", "/images/claim-gruppe.jpg",
+  "/images/weekly-rides.jpg",
+  "/images/christmas-ride.jpg", "/images/events/no-time-triathlon.jpg", "/images/rookies-banner.jpg",
+];
+const own = existsSync(COLLAGE_DIR)
+  ? readdirSync(COLLAGE_DIR).filter((f) => /\.(jpe?g|webp|png)$/i.test(f)).sort().map((f) => `/images/collage/${f}`)
+  : [];
+const collage = own.length ? own : fallback;
+---
+
+<Layout title="Team" description="Die Leute hinter Gruppetto Tübingen: Vorstand, Organisation und alle, die bei Rides und Events mit anpacken.">
+  <section class="uu-team" aria-labelledby="uu-team-title">
+    <h1 id="uu-team-title" class="tm-title">Team</h1>
+    <p class="uu-team-lead">Diese vier halten beim Gruppetto die Fäden zusammen.</p>
+    {groups.map((g) => (
+      <Fragment>
+        {g.title && <h3 class="uu-team-sub">{g.title}</h3>}
+        <ul class="uu-team-grid">
+          {g.members.map((m) => (
+            <li class="uu-member">
+              <div class="uu-member-photo">
+                {m.photo
+                  ? <img src={m.photo} alt={m.name} loading="lazy" />
+                  : <span class="uu-member-initials" aria-hidden="true">{m.initials}</span>}
+                {m.photo && m.portrait && <img class="uu-member-portrait" src={m.portrait} alt="" aria-hidden="true" loading="lazy" />}
+              </div>
+              <h3>{m.name}</h3>
+              <p class="uu-member-role">{m.role}</p>
+              {m.line && <p class="uu-member-line">~ {m.line}</p>}
+            </li>
+          ))}
+        </ul>
+      </Fragment>
+    ))}
+  </section>
+
+  <section class="tm-collage" aria-label="Bilder aus dem Gruppetto">
+    <h2>So sieht Gruppetto aus</h2>
+    <div class="tm-grid">
+      {collage.map((src) => <img src={src} alt="" loading="lazy" />)}
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .tm-title { margin: 0 0 1.5rem; font-size: clamp(2.8rem, 6vw, 6.5rem); line-height: 1; }
+  .uu-team { padding: 4rem var(--gutter) 2rem; }
+  .uu-team > h2 { margin: 0 0 2rem; font-size: clamp(1.8rem, 3.2vw, 2.8rem); line-height: 1.1; }
+  .uu-team-lead { margin: -1rem 0 2rem; color: var(--color-text-muted); font-size: 1.1rem; }
+  .uu-team-sub { margin: 4rem 0 1.5rem; font-family: var(--font-title); font-weight: 500; font-size: clamp(1.4rem, 2.4vw, 2rem); line-height: 1.15; }
+  .uu-team-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
+  .uu-member-photo { position: relative; overflow: hidden; aspect-ratio: 4 / 5; margin-bottom: 1.1rem; background: linear-gradient(135deg, var(--navy-700), var(--blue-500)); }
+  .uu-member-photo img {
+    display: block; width: 100%; height: 100%; object-fit: cover;
+    transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  /* Hover: neutrales Porträt blendet über das farbige Foto; ohne Porträt nur leichter Zoom */
+  .uu-member-photo .uu-member-portrait { position: absolute; inset: 0; opacity: 0; }
+  .uu-member:hover .uu-member-portrait { opacity: 1; }
+  .uu-member:hover .uu-member-photo img:only-child { transform: scale(1.06); }
+  .uu-member-initials {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    font-family: var(--font-title); font-size: clamp(2.6rem, 5vw, 4.5rem); color: var(--light-100); letter-spacing: -0.02em;
+  }
+  .uu-member h3 { margin: 0; font-family: var(--font-title); font-weight: 500; font-size: clamp(1.3rem, 2vw, 1.7rem); line-height: 1.15; }
+  .uu-member-line { margin: 0.6rem 0 0; font-style: italic; color: var(--color-text-muted); font-size: 0.95rem; line-height: 1.45; }
+  .uu-member-role { margin: 0.3rem 0 0; color: var(--color-highlight); font-weight: 600; font-size: 0.95rem; }
+  @media (prefers-reduced-motion: reduce) { .uu-member-photo img { transition: none; } .uu-member:hover .uu-member-photo img { transform: none; } }
+  .uu-team { padding-top: calc(var(--gutter) * 2 + 8rem); }
+
+  /* Collage: Mauerwerk aus Spalten, Bilder behalten ihr Format */
+  .tm-collage { padding: 4rem var(--gutter) 6rem; }
+  .tm-collage h2 { margin: 0 0 2rem; font-size: clamp(1.8rem, 3.2vw, 2.8rem); line-height: 1.1; }
+  .tm-grid { columns: 3; column-gap: 14px; }
+  .tm-grid img { display: block; width: 100%; height: auto; margin: 0 0 14px; break-inside: avoid; transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .tm-grid img:hover { transform: scale(1.02); }
+  @media (prefers-reduced-motion: reduce) { .tm-grid img { transition: none; } .tm-grid img:hover { transform: none; } }
+  @media (max-width: 1000px) { .tm-grid { columns: 2; } }
+  @media (max-width: 760px) { .uu-team { padding-top: calc(var(--gutter) + 7rem); } }
+</style>
