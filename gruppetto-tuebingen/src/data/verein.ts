@@ -1,8 +1,8 @@
 // Vereinsdaten – an EINER Stelle für Impressum, Datenschutzerklärung und Teilnahmebedingungen.
-// Nach der Eintragung ins Vereinsregister: " i.G." beim Namen entfernen und
+// Nach der Eintragung ins Vereinsregister: " in Gründung" beim Namen entfernen und
 // Registergericht + Registernummer eintragen.
 export const verein = {
-  name: "Gruppetto Tübingen e.V. i.G.", // "i.G." = in Gründung
+  name: "Gruppetto Tübingen e.V. in Gründung",
   strasse: "Lili-Zapf-Straße 19",
   ort: "72072 Tübingen",
   vorstand: "Simon Vogel",
