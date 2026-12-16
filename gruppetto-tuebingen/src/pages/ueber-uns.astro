@@ -58,15 +58,30 @@ const team = [
   { slug: "max-gerz", name: "Max Gerz", role: "2. Vorsitzender · Mitgründer", line: "Versucht fieberhaft, möglichst wenig zu arbeiten, damit mehr Zeit fürs Radfahren bleibt." },
   { slug: "leon-koschel", name: "Leon Koschel", role: "Organisation", line: "Glaubt immer noch, dass ihn das Gym davor rettet, durchs Rennradfahren seine Muskeln zu verlieren." },
   { slug: "tim-hitzler", name: "Tim Hitzler", role: "Kassenwart · Organisation / Social Media", line: "Kann eigentlich alles, outsourct aber gern an die KI. Nur den Kaffee brüht er noch selbst, da traut er niemandem." },
-].map((m) => {
-  const img = (name: string) => (existsSync(`public/images/team/${name}.jpg`) ? `/images/team/${name}.jpg` : null);
-  return {
-    ...m,
-    photo: img(m.slug),
-    portrait: img(`${m.slug}-portrait`),
-    initials: m.name.split(" ").map((w) => w[0]).join(""),
-  };
-});
+];
+
+// Helfende Hände in der Organisation – gleiche Karten wie oben, Fotos ebenfalls unter public/images/team/.
+// shortcut: Rolle und Satz sind noch Platzhalter, ersetzen sobald die Texte da sind.
+const helfer = [
+  { slug: "emma-paul", name: "Emma Paul", role: "[Rolle folgt]", line: "[Satz folgt]" },
+  { slug: "tobias-philipp", name: "Tobias Philipp", role: "[Rolle folgt]", line: "[Satz folgt]" },
+  { slug: "felix-jaep", name: "Felix Jaep", role: "[Rolle folgt]", line: "[Satz folgt]" },
+];
+
+const withPhotos = (list: typeof team) =>
+  list.map((m) => {
+    const img = (name: string) => (existsSync(`public/images/team/${name}.jpg`) ? `/images/team/${name}.jpg` : null);
+    return {
+      ...m,
+      photo: img(m.slug),
+      portrait: img(`${m.slug}-portrait`),
+      initials: m.name.split(" ").map((w) => w[0]).join(""),
+    };
+  });
+const groups = [
+  { id: "kern", title: null, members: withPhotos(team) },
+  { id: "helfer", title: "Mit anpacken in der Organisation", members: withPhotos(helfer) },
+];
 
 const timeline = [
   {
@@ -136,21 +151,26 @@ const timeline = [
   <section class="uu-team" aria-labelledby="uu-team-title">
     <h2 id="uu-team-title">Wer dahintersteckt</h2>
     <p class="uu-team-lead">Ohne diese vier gäbe es das Gruppetto nicht. Und hinter ihnen stehen viele helfende Hände.</p>
-    <ul class="uu-team-grid">
-      {team.map((m) => (
-        <li class="uu-member">
-          <div class="uu-member-photo">
-            {m.photo
-              ? <img src={m.photo} alt={m.name} loading="lazy" />
-              : <span class="uu-member-initials" aria-hidden="true">{m.initials}</span>}
-            {m.photo && m.portrait && <img class="uu-member-portrait" src={m.portrait} alt="" aria-hidden="true" loading="lazy" />}
-          </div>
-          <h3>{m.name}</h3>
-          <p class="uu-member-role">{m.role}</p>
-          {m.line && <p class="uu-member-line">~ {m.line}</p>}
-        </li>
-      ))}
-    </ul>
+    {groups.map((g) => (
+      <Fragment>
+        {g.title && <h3 class="uu-team-sub">{g.title}</h3>}
+        <ul class="uu-team-grid">
+          {g.members.map((m) => (
+            <li class="uu-member">
+              <div class="uu-member-photo">
+                {m.photo
+                  ? <img src={m.photo} alt={m.name} loading="lazy" />
+                  : <span class="uu-member-initials" aria-hidden="true">{m.initials}</span>}
+                {m.photo && m.portrait && <img class="uu-member-portrait" src={m.portrait} alt="" aria-hidden="true" loading="lazy" />}
+              </div>
+              <h3>{m.name}</h3>
+              <p class="uu-member-role">{m.role}</p>
+              {m.line && <p class="uu-member-line">~ {m.line}</p>}
+            </li>
+          ))}
+        </ul>
+      </Fragment>
+    ))}
   </section>
 
   <section class="uu-story" aria-labelledby="uu-story-title">
@@ -211,6 +231,7 @@ const timeline = [
   .uu-team { padding: 4rem var(--gutter) 2rem; }
   .uu-team > h2 { margin: 0 0 2rem; font-size: clamp(1.8rem, 3.2vw, 2.8rem); line-height: 1.1; }
   .uu-team-lead { margin: -1rem 0 2rem; color: var(--color-text-muted); font-size: 1.1rem; }
+  .uu-team-sub { margin: 4rem 0 1.5rem; font-family: var(--font-title); font-weight: 500; font-size: clamp(1.4rem, 2.4vw, 2rem); line-height: 1.15; }
   .uu-team-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
   .uu-member-photo { position: relative; overflow: hidden; aspect-ratio: 4 / 5; margin-bottom: 1.1rem; background: linear-gradient(135deg, var(--navy-700), var(--blue-500)); }
   .uu-member-photo img {
