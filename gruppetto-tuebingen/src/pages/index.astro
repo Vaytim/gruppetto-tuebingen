@@ -10,11 +10,11 @@
 import Layout from "../layouts/Layout.astro";
 import { codeEventsPublic, nextRookieRide, shortDate, splitEvents } from "../lib/public-events";
 import { dialHTML } from "../lib/event-dial";
-import { stackCount, stackHTML } from "../lib/event-stack";
+import { stackHTML } from "../lib/event-stack";
 import "../styles/event-dial.css";
 import "../styles/event-stack.css";
 
-// Events-Feld auf der Startseite: "stack" = Bilder schieben sich beim Scrollen übereinander (nur kommende Events),
+// Events-Feld auf der Startseite: "stack" = Box mit dem nächsten Event,
 // "dial" = bisheriges Events-Rad. Zum Vergleichen einfach umstellen.
 const EVENTS_LAYOUT: "stack" | "dial" = "stack";
 
@@ -133,7 +133,7 @@ const stack = EVENTS_LAYOUT === "stack" ? stackHTML(codeEventsPublic()) : "";
       <div class="evd" id="home-dial" tabindex="0" set:html={dial} />
     </section>
   ) : (
-    <section class="evs" id="home-stack" aria-labelledby="evs-title" style={`--n:${stackCount(codeEventsPublic())}`} set:html={stack} />
+    <section class="evs" id="home-stack" aria-labelledby="evs-title" set:html={stack} />
   )}
 
   <!-- 5b. Claim über einem Gruppenfoto (volle Breite) -->
@@ -168,7 +168,7 @@ const stack = EVENTS_LAYOUT === "stack" ? stackHTML(codeEventsPublic()) : "";
   import { dialHTML, initDial, type SeatStatus } from "../lib/event-dial";
   import { initStack, stackHTML } from "../lib/event-stack";
 
-  // Events-Feld: Rad (#home-dial) oder Stapel (#home-stack) – je nach EVENTS_LAYOUT oben
+  // Events-Feld: Rad (#home-dial) oder Box mit dem nächsten Event (#home-stack) – je nach EVENTS_LAYOUT oben
   const dialScroll = { lenis: initSmoothScroll(), hold: setScrollHold }; // gibt das bestehende Lenis zurück
   const dialBox = document.getElementById("home-dial");
   const stackBox = document.getElementById("home-stack");
