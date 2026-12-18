@@ -15,7 +15,7 @@ export function initSmoothScroll(): Lenis | null {
   // Tempo des weichen Scrollens:
   //  lerp            → wie stark die Seite "nachgleitet" (kleiner = langsamer/weicher, vorher 0.09)
   //  wheelMultiplier → wie weit ein Mausrad-/Trackpad-Schritt scrollt (1 = normal)
-  lenis = new Lenis({ autoRaf: true, lerp: 0.05, wheelMultiplier: 0.75, touchMultiplier: 0.9, anchors: { duration: 1.6 } });
+  lenis = new Lenis({ autoRaf: true, lerp: 0.07, wheelMultiplier: 0.9, touchMultiplier: 1, anchors: { duration: 1.3 } });
   lenis.on("scroll", (l: Lenis) => (velocity = l.velocity));
   // Menü offen → Seite darunter nicht scrollen (außer das Events-Rad hält die Seite gerade fest)
   new MutationObserver(() => {
