@@ -23,6 +23,8 @@ export interface StoredEvent {
   strava?: string;
   /** Link zum Instagram-Reel */
   reelUrl?: string;
+  /** Leistungen bei Anmeldung, eine pro Zeile */
+  leistungen?: string;
   /** Link zu Fotos & Videos (z. B. Google-Drive-Ordner) */
   mediaUrl?: string;
   /** Passwort für diesen Ordner (steht auch in der Anmeldebestätigung) */
@@ -43,6 +45,7 @@ export interface EventOverride {
   imageId?: string;
   strava?: string;
   reelUrl?: string;
+  leistungen?: string;
   mediaUrl?: string;
   mediaPassword?: string;
   reelVideoId?: string;
@@ -116,6 +119,7 @@ export function toPublicEvent(e: StoredEvent): PublicEventData {
     image: e.imageId ? imageUrl(e.imageId) : "",
     strava: e.strava || undefined,
     reelUrl: e.reelUrl || undefined,
+    leistungen: e.leistungen || undefined,
     mediaUrl: e.mediaUrl || undefined,
     mediaPassword: e.mediaPassword || undefined,
     reelVideo: e.reelVideoId ? videoUrl(e.reelVideoId) : undefined,
@@ -135,6 +139,7 @@ export function applyOverride(e: GruppettoEvent, ov?: EventOverride): PublicEven
     image: ov.imageId ? imageUrl(ov.imageId) : e.image,
     strava: ov.strava !== undefined ? ov.strava || undefined : e.strava,
     reelUrl: ov.reelUrl || undefined,
+    leistungen: ov.leistungen !== undefined ? ov.leistungen || undefined : e.leistungen,
     mediaUrl: ov.mediaUrl || undefined,
     mediaPassword: ov.mediaPassword || undefined,
     reelVideo: ov.reelVideoId ? videoUrl(ov.reelVideoId) : undefined,

@@ -18,6 +18,8 @@ export interface PublicEvent {
   hasMedia?: boolean;
   /** Reel-Video (spielt stumm ab, sobald die Karte im Fokus ist) */
   reelVideo?: string;
+  /** Leistungen bei Anmeldung, eine pro Zeile */
+  leistungen?: string;
   registration?: { price: number; closesAt: string };
 }
 
@@ -76,6 +78,32 @@ export function safeUrl(u: string | undefined): string {
 }
 
 export const eventAnchor = (id: string) => `event-${id}`;
+export const regAnchor = (id: string) => `anmeldung-${id}`;
+
+/** Anmelde-Zeile auf der Shop-Seite: Termin, Leistungen, Gebühr, Belegung, Button */
+export function regCardHTML(e: PublicEvent): string {
+  const r = e.registration!;
+  const price = formatEuro(r.price);
+  const items = (e.leistungen ?? "").split("\n").map((s) => s.trim()).filter(Boolean);
+  return `<article class="reg-card" id="${esc(regAnchor(e.id))}">
+  ${e.image ? `<img class="reg-thumb" src="${esc(e.image)}" alt="" loading="lazy" />` : `<span class="reg-thumb"></span>`}
+  <div class="reg-main">
+    <p class="reg-when">${esc(e.dateLabel)}${e.time ? ` · ${esc(e.time)}` : ""}</p>
+    <h3>${esc(e.title)}</h3>
+    ${e.location ? `<p class="reg-loc">${esc(e.location)}</p>` : ""}
+    ${items.length ? `<p class="reg-sub">Das ist dabei</p><ul class="reg-list">${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : ""}
+    <a class="reg-more" href="/events#${esc(eventAnchor(e.id))}">Mehr zum Event →</a>
+  </div>
+  <div class="reg-side">
+    <p class="reg-price">${esc(price)}<span>pro Person</span></p>
+    <p class="seats" data-seats-for="${esc(e.id)}">Plätze werden geladen …</p>
+    <span class="reg-bar" data-bar-for="${esc(e.id)}" aria-hidden="true"><i></i></span>
+    <button type="button" class="btn-register" data-event-id="${esc(e.id)}" data-event-title="${esc(e.title)}"
+      data-event-date="${esc(`${e.dateLabel}${e.time ? ` · ${e.time}` : ""}`)}" data-event-price="${esc(price)}"
+      data-closes-at="${esc(r.closesAt)}" disabled>Jetzt anmelden</button>
+  </div>
+</article>`;
+}
 
 /**
  * Ein Event-Block im Slider-Stil (Startseite + Events-Seite).
@@ -117,10 +145,7 @@ export function slideHTML(e: PublicEvent, opts: { past?: boolean; mode?: "home" 
       ? `<div class="slide-actions">
     ${
       r
-        ? `<button type="button" class="btn-register" data-event-id="${esc(e.id)}" data-event-title="${esc(e.title)}"
-        data-event-date="${esc(`${e.dateLabel} · ${e.time}`)}" data-event-price="${esc(formatEuro(r.price))}"
-        data-closes-at="${esc(r.closesAt)}" disabled>Anmelden · ${esc(formatEuro(r.price))}</button>
-      <p class="seats" data-seats-for="${esc(e.id)}">Plätze werden geladen …</p>`
+        ? `<a class="btn-register" href="/shop#${esc(regAnchor(e.id))}">Anmeldung im Shop · ${esc(formatEuro(r.price))}</a>`
         : ""
     }
     ${strava ? `<a class="btn-strava" href="${esc(strava)}" target="_blank" rel="noopener">${past ? "Aktivität auf Strava" : "Auf Strava ansehen"} ↗</a>` : ""}

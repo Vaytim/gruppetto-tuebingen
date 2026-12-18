@@ -134,6 +134,7 @@ interface AdminRow {
   imageId?: string;
   strava?: string;
   reelUrl?: string;
+  leistungen?: string;
   mediaUrl?: string;
   mediaPassword?: string;
   reelVideoId?: string;
@@ -178,6 +179,7 @@ function codeRow(e: GruppettoEvent, ov?: EventOverride): AdminRow {
     imageId: ov?.imageId,
     strava: ov?.strava !== undefined ? ov.strava || undefined : e.strava,
     reelUrl: ov?.reelUrl,
+    leistungen: ov?.leistungen !== undefined ? ov.leistungen || undefined : e.leistungen,
     mediaUrl: ov?.mediaUrl,
     mediaPassword: ov?.mediaPassword,
     reelVideoId: ov?.reelVideoId,
@@ -200,6 +202,7 @@ function adminRow(e: StoredEvent): AdminRow {
     imageId: e.imageId,
     strava: e.strava,
     reelUrl: e.reelUrl,
+    leistungen: e.leistungen,
     mediaUrl: e.mediaUrl,
     mediaPassword: e.mediaPassword,
     reelVideoId: e.reelVideoId,
@@ -344,7 +347,7 @@ function registrationFieldset(e?: AdminRow) {
   const closes = reg?.closesAt ?? "";
   return `<fieldset id="ev-reg">
     <legend>Anmeldung &amp; Bezahlung</legend>
-    <label class="check full"><input type="checkbox" name="regEnabled" value="1" id="ev-reg-on" ${reg ? "checked" : ""}> Anmeldung mit Bezahlung anbieten <span class="muted">(Button „Anmelden“ auf der Events-Seite, Bezahlung über Stripe, Startnummer per Mail)</span></label>
+    <label class="check full"><input type="checkbox" name="regEnabled" value="1" id="ev-reg-on" ${reg ? "checked" : ""}> Anmeldung mit Bezahlung anbieten <span class="muted">(Anmeldung auf der Shop-Seite, Bezahlung über Stripe, Startnummer per Mail)</span></label>
     ${
       e && reg
         ? `<p class="ev-reg-info">Aktuell: <b>${b.active}</b> von ${reg.capacity} Plätzen belegt${b.pending ? ` · ${b.pending} gerade in Bezahlung` : ""} · <a href="?event=${encodeURIComponent(e.id)}">Teilnehmerliste ansehen</a></p>`
@@ -355,6 +358,7 @@ function registrationFieldset(e?: AdminRow) {
     <label>Anmeldeschluss <span class="muted">(leer = Event-Tag, 0:00 Uhr)</span><input type="datetime-local" name="regClosesAt" value="${h(closes)}"></label>
     <label>Erste Startnummer <span class="muted">(Standard 1${b.hasAny ? ", nach der ersten Anmeldung nicht mehr änderbar" : ""})</span><input type="number" name="regFirst" min="1" step="1" value="${reg?.firstStartNumber ? h(String(reg.firstStartNumber)) : ""}" placeholder="1" ${b.hasAny ? "readonly" : ""}></label>
     <label class="check full"><input type="checkbox" name="regPaused" value="1" ${reg?.paused ? "checked" : ""}> Anmeldung pausieren <span class="muted">(keine neuen Anmeldungen, bestehende bleiben gültig)</span></label>
+    <label class="full">Leistungen <span class="muted">(eine pro Zeile, z. B. „Startnummer“, „Verpflegung unterwegs“; steht im Shop bei der Anmeldung)</span><textarea name="leistungen" maxlength="1000">${h(e?.leistungen ?? "")}</textarea></label>
     <p class="full muted" style="margin:0">Preisänderungen gelten für neue Anmeldungen. Wer schon bezahlt hat, behält seinen Betrag. Die Teilnehmerzahl kann nicht unter die Zahl der bereits belegten Plätze gesenkt werden.${b.active + b.pending > 0 ? " Weil es schon gültige Anmeldungen gibt, lässt sich die Anmeldung nur noch pausieren, nicht mehr ganz entfernen." : ""}</p>
   </fieldset>`;
 }
@@ -674,6 +678,7 @@ export async function handleEventSave(store: LedgerStore, form: FormData): Promi
   const description = str("description", 2000);
   const strava = str("strava", 300);
   const reelUrl = str("reelUrl", 300);
+  const leistungen = str("leistungen", 1000);
   const mediaUrl = str("mediaUrl", 500);
   const mediaPassword = str("mediaPassword", 100);
   const back = { editId: id || undefined };
@@ -708,6 +713,7 @@ export async function handleEventSave(store: LedgerStore, form: FormData): Promi
       imageId: img.imageId,
       strava: strava !== (base.strava ?? "") ? strava : undefined,
       reelUrl: reelUrl || undefined,
+      leistungen: leistungen !== (base.leistungen ?? "") ? leistungen : undefined,
       mediaUrl: mediaUrl || undefined,
       mediaPassword: mediaUrl ? mediaPassword : undefined,
       reelVideoId: vid.reelVideoId,
@@ -758,6 +764,7 @@ export async function handleEventSave(store: LedgerStore, form: FormData): Promi
     imageId: img.imageId,
     strava: strava || undefined,
     reelUrl: reelUrl || undefined,
+    leistungen: leistungen || undefined,
     mediaUrl: mediaUrl || undefined,
     mediaPassword: mediaUrl ? mediaPassword : undefined,
     reelVideoId: vid.reelVideoId,

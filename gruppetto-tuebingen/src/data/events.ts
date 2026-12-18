@@ -30,6 +30,8 @@ export interface GruppettoEvent {
   registration?: Registration;
   /** Link zum Strava-Event / zur Route (optional) */
   strava?: string;
+  /** Leistungen bei Anmeldung, eine pro Zeile (Shop-Seite) */
+  leistungen?: string;
   /** "code" = hier in der Datei, "admin" = in der Verwaltung angelegt */
   source?: "code" | "admin";
 }

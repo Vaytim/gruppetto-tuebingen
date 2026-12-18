@@ -1,12 +1,26 @@
 ---
   import Layout from "../layouts/Layout.astro";
+  import { codeEventsPublic, regCardHTML, splitEvents } from "../lib/public-events";
+  import "../styles/dialog.css";
+
+  // Vorab gerendert; im Browser mit /api/events ersetzt (dort sind auch die Events aus der Verwaltung dabei)
+  const regEvents = splitEvents(codeEventsPublic(), 0).upcoming.filter((e) => e.registration);
   ---
 
-  <Layout title="Shop" description="Das Season 2026 Kit von Gruppetto Tübingen: Trikot und Bib, gefertigt von Spatzwear. Weitere Items folgen in Kürze." image="/images/og-shop.jpg">
+  <Layout title="Shop" description="Anmeldung zu den Events von Gruppetto Tübingen und unser Season 2026 Kit: Trikot, Bib und Merch." image="/images/og-shop.jpg">
   <section class="shop-hero">
   <h1>Shop</h1>
-  <p class="shop-intro">Hier findet ihr unser aktuelles Kit der Saison 2026. Weitere Items folgen in Kürze!</p>
+  <p class="shop-intro">Hier meldet ihr euch zu unseren Events an und findet unser Kit der Saison 2026 sowie weiteren Merch.</p>
   </section>
+
+  <section class="reg-section" id="anmeldung" aria-labelledby="reg-title">
+  <h2 id="reg-title">Event-Anmeldung</h2>
+  <p class="notice" id="cancel-notice" hidden>Bezahlung abgebrochen, du bist nicht angemeldet. Dein reservierter Platz wird in Kürze wieder freigegeben.</p>
+  <div class="reg-list-wrap" id="reg-events" set:html={regEvents.map(regCardHTML).join("")} />
+  <p class="reg-none" id="reg-none" hidden={regEvents.length > 0}>Gerade ist für kein Event eine Anmeldung offen. Alle geplanten Events findest du unter <a href="/events">Events</a>.</p>
+  </section>
+
+  <h2 class="merch-title">Kit &amp; Merch</h2>
 
   <section class="shop-row">
   <div class="shop-info">
@@ -46,7 +60,163 @@
   <span class="btn shop-buy is-soon" aria-disabled="true">Bald verfügbar</span>
   </div>
   </section>
+
+  <dialog id="register-dialog" aria-labelledby="register-title" data-lenis-prevent>
+    <form id="register-form" class="dialog-form" novalidate>
+      <button type="button" class="dialog-close" aria-label="Schließen" data-close>×</button>
+      <p class="event-date" id="register-date"></p>
+      <h2 id="register-title">Anmeldung</h2>
+
+      <label>
+        Vor- und Nachname
+        <input name="name" autocomplete="name" required minlength="2" maxlength="100" />
+      </label>
+      <label>
+        E-Mail (für Startnummer &amp; Bestätigung)
+        <input name="email" type="email" autocomplete="email" required maxlength="200" />
+      </label>
+      <label class="checkbox">
+        <input name="acceptTerms" type="checkbox" required />
+        <span>
+          Ich habe die <a href="/rechtliches#teilnahmebedingungen" target="_blank">Teilnahmebedingungen</a> und die <a href="/rechtliches#datenschutz" target="_blank">Datenschutzerklärung</a> gelesen und nehme auf eigene Verantwortung teil.
+        </span>
+      </label>
+
+      <p class="form-error" role="alert" hidden></p>
+
+      <button type="submit" class="btn-pay">Weiter zur Bezahlung · <span id="register-price"></span></button>
+      <p class="form-hint">Sichere Bezahlung über Stripe (Karte, Apple Pay, Google Pay). Dein Platz ist 30 Minuten für dich reserviert.</p>
+    </form>
+  </dialog>
   </Layout>
+
+  <script>
+  import { fetchEvents, regCardHTML, splitEvents } from "../lib/public-events";
+  import { getLenis } from "../lib/motion";
+
+  const dialog = document.getElementById("register-dialog") as HTMLDialogElement;
+  const form = document.getElementById("register-form") as HTMLFormElement;
+  const errorBox = form.querySelector(".form-error") as HTMLElement;
+  const payButton = form.querySelector(".btn-pay") as HTMLButtonElement;
+  let currentEventId = "";
+
+  type Status = Record<string, { capacity: number; taken: number; remaining: number; open: boolean }>;
+
+  function setSeats(eventId: string, text: string, soldOut = false) {
+    const el = document.querySelector<HTMLElement>(`[data-seats-for="${eventId}"]`);
+    if (el) {
+      el.textContent = text;
+      el.classList.toggle("sold-out", soldOut);
+    }
+  }
+
+  async function loadStatus() {
+    const buttons = document.querySelectorAll<HTMLButtonElement>(".btn-register");
+    let status: Status = {};
+    try {
+      const res = await fetch("/api/event-status", { cache: "no-store" });
+      if (res.ok) status = await res.json();
+    } catch {
+      /* offline oder lokale Vorschau ohne Backend */
+    }
+    buttons.forEach((btn) => {
+      const id = btn.dataset.eventId!;
+      const s = status[id];
+      const closed = Date.now() >= new Date(btn.dataset.closesAt!).getTime();
+      if (closed) {
+        btn.disabled = true;
+        btn.textContent = "Anmeldung geschlossen";
+        setSeats(id, "");
+      } else if (!s) {
+        btn.disabled = true;
+        setSeats(id, "Anmeldung gerade nicht verfügbar");
+      } else if (s.remaining <= 0) {
+        btn.disabled = true;
+        btn.textContent = "Ausgebucht";
+        setSeats(id, `Alle ${s.capacity} Plätze vergeben`, true);
+      } else {
+        btn.disabled = false;
+        setSeats(id, `${s.taken} von ${s.capacity} angemeldet · noch ${s.remaining} frei`);
+      }
+      const bar = document.querySelector<HTMLElement>(`[data-bar-for="${id}"] i`);
+      if (bar && s) bar.style.width = `${Math.min(100, Math.round((s.taken / Math.max(1, s.capacity)) * 100))}%`;
+    });
+  }
+
+  // Event-Delegation: funktioniert auch, nachdem die Liste neu gerendert wurde
+  document.addEventListener("click", (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>(".btn-register");
+    if (!btn || btn.disabled) return;
+    currentEventId = btn.dataset.eventId!;
+    document.getElementById("register-title")!.textContent = btn.dataset.eventTitle!;
+    document.getElementById("register-date")!.textContent = btn.dataset.eventDate!;
+    document.getElementById("register-price")!.textContent = btn.dataset.eventPrice!;
+    errorBox.hidden = true;
+    dialog.showModal();
+    getLenis()?.stop(); // Seite dahinter nicht mitscrollen
+    (form.elements.namedItem("name") as HTMLInputElement).focus();
+  });
+
+  dialog.addEventListener("close", () => getLenis()?.start());
+  dialog.querySelector("[data-close]")!.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (e) => {
+    if (e.target === dialog) dialog.close(); // Klick auf den Hintergrund
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    errorBox.hidden = true;
+    if (!form.reportValidity()) return;
+
+    const data = new FormData(form);
+    payButton.disabled = true;
+    const label = payButton.innerHTML;
+    payButton.textContent = "Einen Moment …";
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          eventId: currentEventId,
+          name: data.get("name"),
+          email: data.get("email"),
+          acceptTerms: data.get("acceptTerms") === "on",
+        }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (res.ok && body.url) {
+        window.location.href = body.url; // → Stripe Checkout
+        return;
+      }
+      errorBox.textContent = body.error ?? "Etwas ist schiefgelaufen. Bitte versuch es erneut.";
+      errorBox.hidden = false;
+      if (body.soldOut) loadStatus();
+    } catch {
+      errorBox.textContent = "Keine Verbindung. Bitte prüf dein Internet und versuch es erneut.";
+      errorBox.hidden = false;
+    }
+    payButton.disabled = false;
+    payButton.innerHTML = label;
+  });
+
+  if (new URLSearchParams(location.search).has("abgebrochen")) {
+    document.getElementById("cancel-notice")!.hidden = false;
+  }
+
+
+  // Events inkl. der aus der Verwaltung nachladen, dann Plätze
+  fetchEvents().then((all) => {
+    if (all) {
+      const reg = splitEvents(all, 0).upcoming.filter((e) => e.registration);
+      document.getElementById("reg-events")!.innerHTML = reg.map(regCardHTML).join("");
+      document.getElementById("reg-none")!.hidden = reg.length > 0;
+    }
+    loadStatus();
+    // Direkt auf ein Event verlinkt (/shop#anmeldung-…): erst nach dem Neuaufbau hinscrollen
+    const el = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    el?.scrollIntoView({ block: "start" });
+  });
+  </script>
 
   <script>
   document.querySelectorAll(".shop-carousel").forEach((carousel) => { const imgs = carousel.querySelectorAll("img"); if (imgs.length < 2) return; let idx = 0; setInterval(() => { imgs[idx].classList.remove("active"); idx = (idx + 1) % imgs.length; imgs[idx].classList.add("active"); }, 3000); });
@@ -55,6 +225,39 @@
   </script>
 
   <style>
+  /* Event-Anmeldung: klare Zeilen statt großer Bilder */
+  .reg-section { padding: 1rem 0 3rem; }
+  .reg-section h2, .merch-title { font-size: clamp(1.8rem, 3.2vw, 2.6rem); margin: 0 0 1.5rem; }
+  .merch-title { margin-top: 2rem; padding-top: 3rem; border-top: 1px solid var(--color-line); }
+  .reg-list-wrap { display: grid; gap: 1rem; }
+  .reg-none a, .notice a { color: var(--color-highlight); }
+  .reg-none { color: var(--color-text-muted); }
+  .notice { margin: 0 0 1.5rem; padding: 0.9rem 1.1rem; border-radius: 12px; background: var(--color-bg-alt); border-left: 4px solid var(--color-accent); }
+  :global(.reg-card) {
+    display: grid; grid-template-columns: 7rem 1fr 17rem; gap: 1.5rem; align-items: start;
+    padding: 1.4rem; border: 1px solid var(--color-line); border-radius: 16px; background: var(--color-bg-alt);
+    scroll-margin-top: 6rem;
+  }
+  :global(.reg-card:target) { outline: 2px solid var(--color-highlight); outline-offset: 3px; }
+  :global(.reg-thumb) { width: 7rem; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: var(--color-bg); display: block; }
+  :global(.reg-when) { margin: 0 0 0.25rem; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-muted); }
+  :global(.reg-card h3) { margin: 0 0 0.3rem; font-size: 1.4rem; line-height: 1.2; }
+  :global(.reg-loc) { margin: 0 0 0.8rem; color: var(--color-text-muted); font-size: 0.95rem; }
+  :global(.reg-sub) { margin: 0 0 0.35rem; font-weight: 700; font-size: 0.9rem; }
+  :global(.reg-list) { margin: 0 0 0.9rem; padding-left: 1.1rem; display: grid; gap: 0.2rem; font-size: 0.95rem; }
+  :global(.reg-more) { font-size: 0.9rem; color: var(--color-highlight); }
+  :global(.reg-side) { display: grid; gap: 0.5rem; }
+  :global(.reg-price) { margin: 0; font-family: var(--font-title); font-size: 2rem; line-height: 1; }
+  :global(.reg-price span) { display: block; margin-top: 0.3rem; font-family: var(--font-body); font-size: 0.8rem; color: var(--color-text-muted); }
+  :global(.reg-card .seats) { margin: 0.4rem 0 0; font-size: 0.9rem; color: var(--color-text-muted); min-height: 1.2em; }
+  :global(.reg-card .seats.sold-out) { color: #ff8a7a; }
+  :global(.reg-bar) { display: block; height: 4px; border-radius: 99px; background: var(--color-line); overflow: hidden; margin-bottom: 0.5rem; }
+  :global(.reg-bar i) { display: block; height: 100%; width: 0; background: var(--color-accent); }
+  @media (max-width: 860px) {
+    :global(.reg-card) { grid-template-columns: 5rem 1fr; }
+    :global(.reg-thumb) { width: 5rem; }
+    :global(.reg-side) { grid-column: 1 / -1; }
+  }
   .shop-hero { padding: 4rem 0 2rem; }
   /* Sticker Set: noch keine Fotos, noch nicht bestellbar */
   .shop-soon { aspect-ratio: 1; display: grid; place-items: center; background: var(--color-bg-alt, #e8e8e8); color: var(--color-text-muted); font-weight: 600; letter-spacing: 0.04em; }

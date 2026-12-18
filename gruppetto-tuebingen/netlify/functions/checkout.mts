@@ -75,7 +75,7 @@ export default async (req: Request) => {
       amount: Math.round(reg.price * 100),
       productName: `Anmeldung: ${event.title}`,
       successUrl: `/events/danke?event=${encodeURIComponent(event.id)}&ref=${reservationId}`,
-      cancelUrl: `/events?abgebrochen=${encodeURIComponent(event.id)}`,
+      cancelUrl: `/shop?abgebrochen=${encodeURIComponent(event.id)}`,
     });
     return json({ url: `/api/test-zahlung?session=${id}` });
   }
@@ -111,7 +111,7 @@ export default async (req: Request) => {
         metadata: { eventId: event.id, reservationId },
       },
       success_url: `${base}/events/danke?event=${encodeURIComponent(event.id)}&ref=${reservationId}`,
-      cancel_url: `${base}/events?abgebrochen=${encodeURIComponent(event.id)}`,
+      cancel_url: `${base}/shop?abgebrochen=${encodeURIComponent(event.id)}`,
     });
     return json({ url: session.url });
   } catch (err) {

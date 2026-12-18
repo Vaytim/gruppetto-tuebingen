@@ -1,6 +1,6 @@
 // Events-Box auf der Startseite: zeigt nur das nächste Event mit seinem Titelbild.
 // Weitere geplante Events stehen auf /events, ein Hinweis in der Box verlinkt dorthin.
-import { esc, eventAnchor, hasDate, splitEvents, type PublicEvent } from "./public-events.ts";
+import { esc, eventAnchor, hasDate, regAnchor, splitEvents, type PublicEvent } from "./public-events.ts";
 import { bigDate, seatsHTML, weekday, type SeatStatus } from "./event-dial.ts";
 
 const FALLBACK_IMG = "/images/gruppe-ausfahrt.jpg";
@@ -17,7 +17,7 @@ export function stackHTML(all: PublicEvent[], seats: SeatStatus = {}): string {
     ${line("evs-name", esc(e.title))}
     ${line("evs-meta", esc([hasDate(e) ? weekday(e.dateISO) : "", e.time, e.location].filter(Boolean).join(" · ")))}
     <span class="evs-l evs-seats" data-id="${esc(e.id)}" data-reg="${e.registration ? 1 : 0}">${seatsHTML("upcoming", !!e.registration, seats[e.id])}</span>
-    <span class="evs-l evs-cta-wrap"><a class="btn evs-cta" href="/events#${eventAnchor(e.id)}">${e.registration ? "Zur Anmeldung" : "Zum Event"} →</a></span>`
+    <span class="evs-l evs-cta-wrap"><a class="btn evs-cta" href="${e.registration ? `/shop#${regAnchor(e.id)}` : `/events#${eventAnchor(e.id)}`}">${e.registration ? "Zur Anmeldung" : "Zum Event"} →</a></span>`
     : `${line("evs-kicker", "In Planung")}
     ${line("evs-date", "tbd.")}
     ${line("evs-name", "Neue Events folgen")}
