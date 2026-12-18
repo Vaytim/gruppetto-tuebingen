@@ -1,6 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { codeEventsPublic, slideHTML, splitEvents, tbdFill, tbdSlidesHTML } from "../lib/public-events";
+import { codeEventsPublic, slideHTML, splitEvents } from "../lib/public-events";
 import "../styles/event-slider.css";
 import "../styles/dialog.css";
 
@@ -17,8 +17,8 @@ const { upcoming, past } = splitEvents(codeEventsPublic(), Infinity); // alle ve
     </div>
     <p class="events-intro">Einen Wunsch hören wir von euch immer wieder: mehr gemeinsame Events! Wer wären wir, wenn wir dem nicht nachkommen würden? Hier findet ihr unseren aktuellen Eventkalender und alle von uns organisierten Rides. Für Events mit Teilnahmegebühr meldet ihr euch in unserem <a href="/shop#anmeldung">Shop</a> an.</p>
     <!-- Kommende Events als Raster (der seitliche Scroll-Effekt läuft jetzt auf der Startseite) -->
-    <div class="upcoming-grid" id="events-upcoming" set:html={upcoming.map((e) => slideHTML(e, { mode: "detail" })).join("") + tbdSlidesHTML(tbdFill(upcoming.length))} />
-    <p class="no-events" id="events-none" hidden={upcoming.length > 0}>Aktuell sind keine Events geplant. Schaut bald wieder vorbei!</p>
+    <div class="upcoming-grid" id="events-upcoming" set:html={upcoming.map((e) => slideHTML(e, { mode: "detail" })).join("")} />
+    <p class="no-events" id="events-none" hidden={upcoming.length > 0}>Aktuell ist kein Event geplant. Neue Events kündigen wir zuerst im Strava Club und auf Instagram an.</p>
   </section>
 
   <!-- Vergangene Events: separat darunter, kleiner -->
@@ -48,14 +48,14 @@ const { upcoming, past } = splitEvents(codeEventsPublic(), Infinity); // alle ve
 </Layout>
 
 <script>
-  import { fetchEvents, slideHTML, splitEvents, tbdFill, tbdSlidesHTML } from "../lib/public-events";
+  import { fetchEvents, slideHTML, splitEvents } from "../lib/public-events";
   import { getLenis, initReelHover } from "../lib/motion";
 
   async function init() {
     const all = await fetchEvents();
     if (all) {
       const { upcoming, past } = splitEvents(all, Infinity);
-      document.getElementById("events-upcoming")!.innerHTML = upcoming.map((ev) => slideHTML(ev, { mode: "detail" })).join("") + tbdSlidesHTML(tbdFill(upcoming.length));
+      document.getElementById("events-upcoming")!.innerHTML = upcoming.map((ev) => slideHTML(ev, { mode: "detail" })).join("");
       document.getElementById("events-none")!.hidden = upcoming.length > 0;
       document.getElementById("events-past")!.innerHTML = past.map((ev) => slideHTML(ev, { past: true, mode: "detail" })).join("");
       document.getElementById("past-section")!.hidden = past.length === 0;
@@ -143,10 +143,10 @@ const { upcoming, past } = splitEvents(codeEventsPublic(), Infinity); // alle ve
 <style is:global>
   .events-slider { padding-top: calc(var(--gutter) * 2 + 8rem); padding-bottom: 3rem; }
   /* Kommende Events: Raster, so viele Spalten wie Platz ist */
-  /* Kommende Events: 4 nebeneinander (Tablet 2, Handy 1); tbd-Kacheln füllen die letzte Reihe auf */
+  /* Kommende Events: 4 nebeneinander (Tablet 2, Handy 1) */
   .upcoming-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; padding: 1rem var(--gutter) 2rem; }
   @media (max-width: 1100px) { .upcoming-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 760px) { .upcoming-grid { grid-template-columns: 1fr; gap: 2.5rem; } .upcoming-grid .is-tbd ~ .is-tbd { display: none; } } /* Handy: nur eine tbd-Kachel */
+  @media (max-width: 760px) { .upcoming-grid { grid-template-columns: 1fr; gap: 2.5rem; } }
   .events-intro { max-width: 42rem; margin: 0 0 2.5rem; padding: 0 var(--gutter); color: var(--color-text-muted); font-size: 1.1rem; }
   .no-events { padding: 0 var(--gutter); color: var(--color-text-muted); }
 
