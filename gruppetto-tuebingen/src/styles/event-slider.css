@@ -31,8 +31,6 @@
 .slide:focus-within .slide-media img { transform: scale(1.06); }
 @media (prefers-reduced-motion: reduce) { .slide-media img, .slide-noimg { transition: none; } }
 
-.slide.is-past { opacity: 0.6; transition: opacity 0.3s ease; }
-.slide.is-past:hover, .slide.is-past:focus-within { opacity: 1; }
 .slide h3 { margin: 0 0 0.6rem; font-family: var(--font-body); font-weight: 500; font-size: 1.3rem; line-height: 1.35; }
 .slide h3 a { text-underline-offset: 5px; }
 .slide h3 a:hover { text-decoration-thickness: 2px; }
