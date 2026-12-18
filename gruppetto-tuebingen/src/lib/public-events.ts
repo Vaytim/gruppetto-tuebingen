@@ -97,7 +97,7 @@ export function regCardHTML(e: PublicEvent): string {
   <div class="reg-side">
     <p class="reg-price">${esc(price)}<span>pro Person</span></p>
     <p class="seats" data-seats-for="${esc(e.id)}">Plätze werden geladen …</p>
-    <span class="reg-bar" data-bar-for="${esc(e.id)}" aria-hidden="true"><i></i></span>
+    <span class="reg-bar" hidden data-bar-for="${esc(e.id)}" aria-hidden="true"><i></i></span>
     <button type="button" class="btn-register" data-event-id="${esc(e.id)}" data-event-title="${esc(e.title)}"
       data-event-date="${esc(`${e.dateLabel}${e.time ? ` · ${e.time}` : ""}`)}" data-event-price="${esc(price)}"
       data-closes-at="${esc(r.closesAt)}" disabled>Jetzt anmelden</button>

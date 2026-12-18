@@ -136,11 +136,11 @@ const MAX_PENDING_PER_EMAIL = 2;
 export function reserveSeat(
   ledger: EventLedger,
   now: number,
-  capacity: number,
+  capacity: number | undefined,
   reservationId: string,
   reservation: Reservation,
 ) {
-  if (seatsTaken(ledger, now) >= capacity) throw new SoldOutError("Ausgebucht");
+  if (capacity !== undefined && seatsTaken(ledger, now) >= capacity) throw new SoldOutError("Ausgebucht");
   // Schutz gegen das Blockieren von Plätzen: pro E-Mail höchstens 2 offene Reservierungen
   const email = reservation.email.toLowerCase();
   const open = Object.values(ledger.pending).filter((r) => r.expiresAt > now && r.email.toLowerCase() === email).length;

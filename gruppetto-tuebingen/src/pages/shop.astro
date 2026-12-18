@@ -100,7 +100,7 @@
   const payButton = form.querySelector(".btn-pay") as HTMLButtonElement;
   let currentEventId = "";
 
-  type Status = Record<string, { capacity: number; taken: number; remaining: number; open: boolean }>;
+  type Status = Record<string, { capacity: number | null; taken: number; remaining: number | null; open: boolean }>;
 
   function setSeats(eventId: string, text: string, soldOut = false) {
     const el = document.querySelector<HTMLElement>(`[data-seats-for="${eventId}"]`);
@@ -130,7 +130,10 @@
       } else if (!s) {
         btn.disabled = true;
         setSeats(id, "Anmeldung gerade nicht verfügbar");
-      } else if (s.remaining <= 0) {
+      } else if (s.capacity === null) {
+        btn.disabled = false;
+        setSeats(id, `${s.taken} angemeldet`);
+      } else if (s.remaining! <= 0) {
         btn.disabled = true;
         btn.textContent = "Ausgebucht";
         setSeats(id, `Alle ${s.capacity} Plätze vergeben`, true);
@@ -138,8 +141,10 @@
         btn.disabled = false;
         setSeats(id, `${s.taken} von ${s.capacity} angemeldet · noch ${s.remaining} frei`);
       }
-      const bar = document.querySelector<HTMLElement>(`[data-bar-for="${id}"] i`);
-      if (bar && s) bar.style.width = `${Math.min(100, Math.round((s.taken / Math.max(1, s.capacity)) * 100))}%`;
+      // Balken nur bei begrenzter Teilnehmerzahl
+      const bar = document.querySelector<HTMLElement>(`[data-bar-for="${id}"]`);
+      if (bar) bar.hidden = !s || s.capacity === null;
+      if (bar && s?.capacity) bar.querySelector("i")!.style.width = `${Math.min(100, Math.round((s.taken / s.capacity) * 100))}%`;
     });
   }
 

@@ -180,7 +180,7 @@ export function validateRegistration(r: Registration): string | null {
   if (!Number.isFinite(r.price) || r.price < 0.5 || Math.abs(r.price * 100 - Math.round(r.price * 100)) > 1e-6)
     return "Der Preis muss mindestens 0,50 € betragen (max. 2 Nachkommastellen).";
   if (r.price > 1000) return "Der Preis ist zu hoch (max. 1000 €).";
-  if (!Number.isInteger(r.capacity) || r.capacity < 1 || r.capacity > 5000) return "Die Teilnehmerzahl muss eine ganze Zahl zwischen 1 und 5000 sein.";
+  if (r.capacity !== undefined && (!Number.isInteger(r.capacity) || r.capacity < 1 || r.capacity > 5000)) return "Die Teilnehmerzahl muss eine ganze Zahl zwischen 1 und 5000 sein.";
   if (r.firstStartNumber !== undefined && (!Number.isInteger(r.firstStartNumber) || r.firstStartNumber < 1 || r.firstStartNumber > 99999))
     return "Die erste Startnummer muss eine ganze Zahl ≥ 1 sein.";
   if (r.closesAt && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(r.closesAt)) return "Bitte einen gültigen Anmeldeschluss angeben.";

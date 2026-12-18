@@ -31,7 +31,7 @@ export default async (req: Request) => {
   }
 
   const now = Date.now();
-  const result: Record<string, { capacity: number; taken: number; remaining: number; open: boolean }> = {};
+  const result: Record<string, { capacity: number | null; taken: number; remaining: number | null; open: boolean }> = {};
   await Promise.all(
     // alle Events mit Anmeldung – auch vergangene (Teilnehmerzahl im Events-Rad der Startseite)
     (await registeredEvents(store)).map(async (e) => {
@@ -39,10 +39,11 @@ export default async (req: Request) => {
       const ledger = await readLedger(store, e.id, reg.firstStartNumber);
       const taken = seatsTaken(ledger, now);
       result[e.id] = {
-        capacity: reg.capacity,
+        // null = unbegrenzt
+        capacity: reg.capacity ?? null,
         taken,
-        remaining: Math.max(0, reg.capacity - taken),
-        open: !reg.paused && now < registrationClosesAt(e).getTime() && taken < reg.capacity,
+        remaining: reg.capacity === undefined ? null : Math.max(0, reg.capacity - taken),
+        open: !reg.paused && now < registrationClosesAt(e).getTime() && (reg.capacity === undefined || taken < reg.capacity),
       };
     }),
   );

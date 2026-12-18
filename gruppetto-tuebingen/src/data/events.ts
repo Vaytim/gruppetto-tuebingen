@@ -5,8 +5,8 @@
 export interface Registration {
   /** Teilnahmegebühr in Euro für DIESES Event, z. B. 20 oder 12.5 (mind. 0.50 – Stripe-Minimum) */
   price: number;
-  /** Maximale Teilnehmerzahl */
-  capacity: number;
+  /** Maximale Teilnehmerzahl (weglassen = unbegrenzt) */
+  capacity?: number;
   /** Erste vergebene Startnummer (Standard: 1) */
   firstStartNumber?: number;
   /** Anmeldeschluss als ISO-Datum/Zeit, z. B. "2026-09-25T23:59". Standard: Event-Tag 00:00 */
@@ -137,7 +137,7 @@ for (const e of events) {
   if (!r) continue;
   if (!Number.isFinite(r.price) || r.price < 0.5 || Math.round(r.price * 100) !== r.price * 100)
     throw new Error(`Event "${e.id}": price muss mind. 0.50 € sein und max. 2 Nachkommastellen haben (z. B. 12.5).`);
-  if (!Number.isInteger(r.capacity) || r.capacity < 1)
+  if (r.capacity !== undefined && (!Number.isInteger(r.capacity) || r.capacity < 1))
     throw new Error(`Event "${e.id}": capacity muss eine ganze Zahl ≥ 1 sein.`);
 }
 if (new Set(events.map((e) => e.id)).size !== events.length)

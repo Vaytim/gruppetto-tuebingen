@@ -227,11 +227,12 @@ const euro = (n: number) => n.toLocaleString("de-DE", { style: "currency", curre
 function seatsHTML(r: AdminRow) {
   const reg = r.registration!;
   const taken = r.booking.active + r.booking.pending;
-  const full = taken >= reg.capacity;
-  const pct = Math.min(100, Math.round((taken / reg.capacity) * 100));
+  const cap = reg.capacity;
+  const full = cap !== undefined && taken >= cap;
+  const pct = cap ? Math.min(100, Math.round((taken / cap) * 100)) : 0;
   return `<div class="ev-seats${full ? " full" : ""}">
-    <div class="line"><span><b>${r.booking.active}</b> / ${reg.capacity} Plätze belegt${r.booking.pending ? ` <span class="muted">(+${r.booking.pending} in Bezahlung)</span>` : ""}</span><span>${euro(reg.price)}</span></div>
-    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="line"><span><b>${r.booking.active}</b> ${cap ? `/ ${cap} Plätze belegt` : "angemeldet (unbegrenzt)"}${r.booking.pending ? ` <span class="muted">(+${r.booking.pending} in Bezahlung)</span>` : ""}</span><span>${euro(reg.price)}</span></div>
+    ${cap ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ""}
   </div>`;
 }
 
@@ -242,7 +243,7 @@ function card(r: AdminRow, status: "heute" | "kommend" | "vergangen") {
     r.registration
       ? r.registration.paused
         ? '<span class="tag wait">Anmeldung pausiert</span>'
-        : r.booking.active + r.booking.pending >= r.registration.capacity
+        : r.registration.capacity !== undefined && r.booking.active + r.booking.pending >= r.registration.capacity
           ? '<span class="tag ref">Ausgebucht</span>'
           : '<span class="tag">Anmeldung offen</span>'
       : "",
@@ -350,11 +351,11 @@ function registrationFieldset(e?: AdminRow) {
     <label class="check full"><input type="checkbox" name="regEnabled" value="1" id="ev-reg-on" ${reg ? "checked" : ""}> Anmeldung mit Bezahlung anbieten <span class="muted">(Anmeldung auf der Shop-Seite, Bezahlung über Stripe, Startnummer per Mail)</span></label>
     ${
       e && reg
-        ? `<p class="ev-reg-info">Aktuell: <b>${b.active}</b> von ${reg.capacity} Plätzen belegt${b.pending ? ` · ${b.pending} gerade in Bezahlung` : ""} · <a href="?event=${encodeURIComponent(e.id)}">Teilnehmerliste ansehen</a></p>`
+        ? `<p class="ev-reg-info">Aktuell: <b>${b.active}</b> ${reg.capacity ? `von ${reg.capacity} Plätzen belegt` : "angemeldet (unbegrenzt)"}${b.pending ? ` · ${b.pending} gerade in Bezahlung` : ""} · <a href="?event=${encodeURIComponent(e.id)}">Teilnehmerliste ansehen</a></p>`
         : ""
     }
     <label>Preis pro Person (€) *<input type="number" name="regPrice" min="0.5" max="1000" step="0.01" inputmode="decimal" value="${reg ? h(String(reg.price)) : ""}" placeholder="z. B. 15"></label>
-    <label>Max. Teilnehmer *<input type="number" name="regCapacity" min="${Math.max(1, b.active + b.pending)}" max="5000" step="1" inputmode="numeric" value="${reg ? h(String(reg.capacity)) : ""}" placeholder="z. B. 20"></label>
+    <label>Max. Teilnehmer <span class="muted">(leer = unbegrenzt)</span><input type="number" name="regCapacity" min="${Math.max(1, b.active + b.pending)}" max="5000" step="1" inputmode="numeric" value="${reg?.capacity ? h(String(reg.capacity)) : ""}" placeholder="unbegrenzt"></label>
     <label>Anmeldeschluss <span class="muted">(leer = Event-Tag, 0:00 Uhr)</span><input type="datetime-local" name="regClosesAt" value="${h(closes)}"></label>
     <label>Erste Startnummer <span class="muted">(Standard 1${b.hasAny ? ", nach der ersten Anmeldung nicht mehr änderbar" : ""})</span><input type="number" name="regFirst" min="1" step="1" value="${reg?.firstStartNumber ? h(String(reg.firstStartNumber)) : ""}" placeholder="1" ${b.hasAny ? "readonly" : ""}></label>
     <label class="check full"><input type="checkbox" name="regPaused" value="1" ${reg?.paused ? "checked" : ""}> Anmeldung pausieren <span class="muted">(keine neuen Anmeldungen, bestehende bleiben gültig)</span></label>
@@ -370,7 +371,7 @@ const SCRIPT = `<script>
   if (regOn) {
     const sync = () => document.querySelectorAll("#ev-reg input:not(#ev-reg-on)").forEach((i) => {
       i.disabled = !regOn.checked;
-      if (i.name === "regPrice" || i.name === "regCapacity") i.required = regOn.checked;
+      if (i.name === "regPrice") i.required = regOn.checked;
     });
     regOn.addEventListener("change", sync); sync();
   }
@@ -644,29 +645,29 @@ function readRegistration(
     return { reg: undefined };
   }
   const price = Number(str("regPrice").replace(",", "."));
-  const capacity = Number(str("regCapacity"));
+  const capacity = str("regCapacity") ? Number(str("regCapacity")) : undefined;
   const closesAt = str("regClosesAt").slice(0, 16) || undefined;
   const firstRaw = str("regFirst");
   // Startnummern-Beginn nach der ersten Anmeldung festhalten
   const firstStartNumber = booking.hasAny ? current?.firstStartNumber : firstRaw ? Number(firstRaw) : undefined;
   const reg: Registration = {
     price: Math.round(price * 100) / 100,
-    capacity,
+    ...(capacity !== undefined && { capacity }),
     ...(closesAt && { closesAt }),
     ...(firstStartNumber !== undefined && firstStartNumber !== 1 && { firstStartNumber }),
     ...(form.get("regPaused") && { paused: true }),
   };
-  if (!str("regPrice") || !str("regCapacity")) return { error: "Bitte Preis und maximale Teilnehmerzahl angeben." };
+  if (!str("regPrice")) return { error: "Bitte einen Preis angeben." };
   const err = validateRegistration(reg);
   if (err) return { error: err };
   const taken = booking.active + booking.pending;
-  if (reg.capacity < taken)
+  if (reg.capacity !== undefined && reg.capacity < taken)
     return { error: `Es sind schon ${taken} Plätze belegt. Die maximale Teilnehmerzahl muss mindestens ${taken} sein.` };
   return { reg };
 }
 
 const sameRegistration = (a?: Registration, b?: Registration) =>
-  JSON.stringify(a ?? null) === JSON.stringify(b ? { price: b.price, capacity: b.capacity, ...(b.closesAt && { closesAt: b.closesAt }), ...(b.firstStartNumber !== undefined && b.firstStartNumber !== 1 && { firstStartNumber: b.firstStartNumber }), ...(b.paused && { paused: true }) } : null);
+  JSON.stringify(a ?? null) === JSON.stringify(b ? { price: b.price, ...(b.capacity !== undefined && { capacity: b.capacity }), ...(b.closesAt && { closesAt: b.closesAt }), ...(b.firstStartNumber !== undefined && b.firstStartNumber !== 1 && { firstStartNumber: b.firstStartNumber }), ...(b.paused && { paused: true }) } : null);
 
 /** POST ?action=event-save */
 export async function handleEventSave(store: LedgerStore, form: FormData): Promise<Result> {

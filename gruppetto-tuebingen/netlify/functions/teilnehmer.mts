@@ -211,7 +211,7 @@ function overviewPage(all: EventTotals[], payouts: PayoutRecord[], settings: Sit
   const eventRows = all
     .map(
       (t) => `<tr><td>${h(t.event.dateLabel)}</td><td><a href="?event=${encodeURIComponent(t.event.id)}">${h(t.event.title)}</a>${t.event.registration!.paused ? ' <span class="tag wait">pausiert</span>' : ""}</td>
-      <td class="r">${t.active} / ${t.event.registration!.capacity}${t.pending ? ` <span class="muted">(+${t.pending} in Bezahlung)</span>` : ""}</td>
+      <td class="r">${t.active}${t.event.registration!.capacity ? ` / ${t.event.registration!.capacity}` : ""}${t.pending ? ` <span class="muted">(+${t.pending} in Bezahlung)</span>` : ""}</td>
       <td class="r">${t.refundedCount || ""}</td><td class="r">${eur(t.gross)}</td><td class="r">${eur(t.fees)}</td>
       <td class="r">${t.refunds ? eur(t.refunds) : ""}</td><td class="r"><b>${eur(t.net)}</b></td></tr>`,
     )
@@ -289,7 +289,7 @@ function eventPage(t: EventTotals) {
     `<p class="kicker"><a href="?">← Übersicht</a> · <a href="/">Zur Website</a></p><h1>${h(t.event.title)}</h1>
 <p class="muted">${h(t.event.dateLabel)}, ${h(t.event.time)} · ${h(t.event.location)}</p>
 <div class="cards">
-  <div class="card"><span class="muted">Dabei</span><b>${t.active} / ${t.event.registration!.capacity}</b></div>
+  <div class="card"><span class="muted">Dabei</span><b>${t.active}${t.event.registration!.capacity ? ` / ${t.event.registration!.capacity}` : ""}</b></div>
   <div class="card"><span class="muted">Brutto</span><b>${eur(t.gross)}</b></div>
   <div class="card"><span class="muted">Gebühren</span><b>−${eur(t.fees)}</b></div>
   <div class="card"><span class="muted">Erstattet</span><b>−${eur(t.refunds)}</b></div>

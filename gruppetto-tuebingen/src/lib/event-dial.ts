@@ -8,7 +8,7 @@ import { esc, eventAnchor, hasDate, splitEvents, type PublicEvent } from "./publ
 
 const FALLBACK_IMG = "/images/gruppe-ausfahrt.jpg";
 
-export type SeatStatus = Record<string, { capacity: number; taken: number; remaining: number; open: boolean }>;
+export type SeatStatus = Record<string, { capacity: number | null; taken: number; remaining: number | null; open: boolean }>;
 
 interface DialItem {
   id: string;
@@ -86,6 +86,7 @@ export function seatsHTML(kind: string, reg: boolean, s?: SeatStatus[string]): s
   if (kind === "upcoming" && !reg) return `<span class="evd-seats-free">Kostenlos · ohne Anmeldung</span>`;
   if (!reg || !s) return "";
   if (kind === "past") return `<strong>${s.taken}</strong> Teilnehmer:innen`;
+  if (s.capacity === null) return `<strong>${s.taken}</strong> angemeldet`;
   const pct = Math.min(100, Math.round((s.taken / Math.max(1, s.capacity)) * 100));
   const label = s.remaining === 0 ? "ausgebucht" : `von ${s.capacity} Plätzen vergeben`;
   return `<strong>${s.taken}</strong> ${label}<span class="evd-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>`;
